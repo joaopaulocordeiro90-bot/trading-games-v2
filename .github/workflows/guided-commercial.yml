@@ -1,7 +1,7 @@
 name: Guided commercial audit
 on:
   push:
-    branches: ['refactor/guided-data-commercial-engine', 'refactor/guided-campaign-layout', 'main']
+    branches: ['refactor/guided-data-commercial-engine', 'refactor/guided-campaign-layout', 'refactor/guided-global-map', 'main']
   pull_request:
     branches: ['main']
 jobs:
