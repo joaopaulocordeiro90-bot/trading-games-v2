@@ -1,7 +1,7 @@
 name: Guided commercial audit
 on:
   push:
-    branches: ['refactor/guided-data-commercial-engine', 'refactor/guided-campaign-layout', 'refactor/guided-global-map', 'refactor/guided-market-intelligence', 'main']
+    branches: ['refactor/guided-data-commercial-engine', 'refactor/guided-campaign-layout', 'refactor/guided-global-map', 'refactor/guided-market-intelligence', 'refactor/guided-campaign-standards', 'main']
   pull_request:
     branches: ['main']
 jobs:
@@ -12,8 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check commercial-engine.js && node --check guided-academy.js && node --check guided.js && node --check scenarios.js && node --check guided-admin.js && node --check guided-admin-model.js && node --check guided-intelligence.js
-      - run: node --test tests/guided-commercial.test.cjs tests/guided-academy.test.cjs tests/guided-admin.test.cjs tests/guided-intelligence.test.cjs
+      - run: node --check commercial-engine.js && node --check guided-academy.js && node --check guided.js && node --check scenarios.js && node --check guided-admin.js && node --check guided-admin-model.js && node --check guided-intelligence.js && node --check guided-standards.js
+      - run: node --test tests/guided-commercial.test.cjs tests/guided-academy.test.cjs tests/guided-admin.test.cjs tests/guided-intelligence.test.cjs tests/guided-standards.test.cjs
   browser:
     runs-on: ubuntu-latest
     steps:
