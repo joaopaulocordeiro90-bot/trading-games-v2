@@ -8,6 +8,7 @@ const unique=(xs,label)=>assert(new Set(xs.map(x=>String(x.id))).size===xs.lengt
 const fmt=(v,d=2)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=v=>'US$ '+fmt(v);
 const EPS=1e-7;
+function logistics(o,p,r,rules){const road=freightBrl(o,p,r,rules),out=[];if(Number.isFinite(road)&&road>0)out.push({id:'road',label:'Rodo direto',port:p,brl_t:road});if(rules.multimodal===true)for(const v of o.rail_options||[])if(v.port===p)out.push({...v,label:'Rodo + ferro · '+(v.terminal==='rio_verde'?'Rio Verde':'Rondonópolis'),brl_t:v.feeder_brl_t+v.rail_brl_t});return out;}
 function freightUsd(o,p,r,rules){const v=o?.inland_by_corridor?.[p];return v===null||v===undefined?null:rules.inland_freight_currency==='BRL'?v/r.usd:v;}
 function freightBrl(o,p,r,rules){const v=o?.inland_by_corridor?.[p];return v===null||v===undefined?null:rules.inland_freight_currency==='BRL'?v:v*r.usd;}
 function validate(data){
@@ -35,6 +36,8 @@ function validate(data){
    assert(o.inland_by_corridor&&keys.every(k=>Object.hasOwn(o.inland_by_corridor,k)),'Corredores incompletos');
    for(const k of keys){const v=o.inland_by_corridor[k];if(v!==null){number(v,'frete '+k,{positive:true});assert(v<10000&&freightUsd(o,k,r,rules)<10000,'Frete inviável cadastrado como válido');}}
    assert(keys.some(k=>Number.isFinite(o.inland_by_corridor[k])),'Origem sem rota');
+   if(rules.allow_partial_purchase)assert(Number.isInteger(o.volume_t),'Volume ofertado deve ser inteiro');
+   if(o.rail_options!==undefined){assert(rules.multimodal===true&&rules.inland_freight_currency==='BRL'&&Array.isArray(o.rail_options),'Opções ferroviárias incompatíveis');unique(o.rail_options,'modais');for(const m of o.rail_options){assert(['rio_verde','rondonopolis'].includes(m.terminal)&&m.id===m.terminal&&m.port==='santos'&&keys.includes(m.port)&&Number.isFinite(o.inland_by_corridor[m.port]),'Corredor ferroviário inválido');number(m.feeder_brl_t,'acesso terminal',{nonnegative:true});number(m.rail_brl_t,'ferrovia',{positive:true});assert(m.feeder_brl_t+m.rail_brl_t<10000,'Tarifa ferroviária inválida');}}
   }
   for(const o of r.ocean_freight){number(o.usd_t,'marítimo',{positive:true});number(o.demurrage_usd_round,'demurrage',{nonnegative:true});assert(o.capacity_t===cap&&o.allowed_ports?.length&&o.allowed_ports.every(k=>keys.includes(k)),'Capacidade ou corredor marítimo inválido');}
   for(const o of r.china_offers){number(o.basis_cent_bu,'BID CFR');assert(o.volume_t===cap,'Volume BID incompatível');}
@@ -50,19 +53,19 @@ function createScenarioEngine(raw,mode='guided',scenarioId){
  const portName=p=>ports.find(x=>x.key===p)?.label||p;
  const byId=(list,id)=>list.find(o=>String(o.id)===String(id));
  const allowedPorts=o=>Array.isArray(o?.allowed_ports)?o.allowed_ports.slice():[];
- const cost=(o,p,r=current())=>{const inland=freightUsd(o,p,r,rules);assert(Number.isFinite(inland)&&inland>0&&inland<10000,'Corredor indisponível');const exw=o.price_brl_saca/r.saca_to_t/r.usd;const fob=exw+inland+rules.fobbing_usd_t;return {exwUsdT:exw,inlandUsdT:inland,inlandBrlT:freightBrl(o,p,r,rules),fobbingUsdT:rules.fobbing_usd_t,fobUsdT:fob,originBasis:fob/r.conv_centbu_to_usd_t-r.cbot_cent_bu};};
+ const cost=(o,p,r=current(),modal='road')=>{const m=logistics(o,p,r,rules).find(x=>x.id===modal);assert(m,'Modal indisponível');const inland=modal==='road'?freightUsd(o,p,r,rules):m.brl_t/r.usd;assert(Number.isFinite(inland)&&inland>0&&inland<10000,'Corredor indisponível');const exw=o.price_brl_saca/r.saca_to_t/r.usd;const fob=exw+inland+rules.fobbing_usd_t;return {exwUsdT:exw,inlandUsdT:inland,inlandBrlT:m.brl_t,logistics:m,fobbingUsdT:rules.fobbing_usd_t,fobUsdT:fob,originBasis:fob/r.conv_centbu_to_usd_t-r.cbot_cent_bu};};
  const originBasis=(o,p)=>cost(o,p).originBasis;
  const salePrice=(o,r=current())=>(r.cbot_cent_bu+o.basis_cent_bu)*r.conv_centbu_to_usd_t;
  const event=(type,details)=>state.events.push({round:state.round,type,...details});
  const sales=()=>Object.entries(state.confirmed.china).map(([round,b])=>({...b,round:Number(round)}));
  const plans=()=>Object.values(state.freightPlansByPort);
- function buy(id,port){
+ function buy(id,port,opts={}){
   active();assert(!state.confirmed.exw[state.round],'Já existe compra confirmada nesta rodada');
-  const r=current(),o=byId(r.offers_exw,id);assert(o,'Oferta inválida');const c=cost(o,port,r);
-  const chosen={...o,corredor:port,inland_usd_t_selected:c.inlandUsdT,inland_brl_t_selected:c.inlandBrlT,ref_cambio:r.usd,ref_cbot_cent_bu:r.cbot_cent_bu,cost_usd_t:c.fobUsdT,originBasis:c.originBasis};
+  const r=current(),o=byId(r.offers_exw,id);assert(o,'Oferta inválida');const vol=opts.volume_t===undefined?o.volume_t:opts.volume_t,modal=opts.modal||'road';assert(Number.isFinite(vol)&&vol>0&&vol<=o.volume_t&&(!rules.allow_partial_purchase?vol===o.volume_t:Number.isInteger(vol)),'Volume de compra inválido');const c=cost(o,port,r,modal);
+  const chosen={...o,offered_volume_t:o.volume_t,volume_t:vol,modal,logistics_selected:c.logistics,corredor:port,inland_usd_t_selected:c.inlandUsdT,inland_brl_t_selected:c.inlandBrlT,ref_cambio:r.usd,ref_cbot_cent_bu:r.cbot_cent_bu,cost_usd_t:c.fobUsdT,originBasis:c.originBasis};
   state.confirmed.exw[state.round]=chosen;
-  state.lots.push({roundBought:state.round,offerId:o.id,label:o.label,port,volume_t:o.volume_t,available_t:o.volume_t,loaded_t:0,executed_t:0,cost_usd_t:c.fobUsdT,originBasis:c.originBasis});
-  state.exwPositions=state.lots;event('purchase',{port,volume_t:o.volume_t,cost_usd_t:c.fobUsdT});return copy(chosen);
+  state.lots.push({roundBought:state.round,offerId:o.id,label:o.label,port,modal,volume_t:vol,available_t:vol,loaded_t:0,executed_t:0,cost_usd_t:c.fobUsdT,originBasis:c.originBasis});
+  state.exwPositions=state.lots;event('purchase',{port,modal,volume_t:vol,cost_usd_t:c.fobUsdT});return copy(chosen);
  }
  function sell(id){
   active();assert(!state.confirmed.china[state.round],'Já existe venda confirmada nesta rodada');
@@ -160,5 +163,5 @@ function createScenarioEngine(raw,mode='guided',scenarioId){
  }
  return {state,current,buy,sell,contract,link,discard,advance,ports,allowedPorts,partial,book,final,accounting,originBasis,salePrice,mtm,cost};
 }
-root.TGCommercial={createScenarioEngine,validate,freightUsd,freightBrl};
+root.TGCommercial={createScenarioEngine,validate,freightUsd,freightBrl,logistics};
 })(typeof window!=='undefined'?window:globalThis);

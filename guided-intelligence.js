@@ -6,9 +6,9 @@ const ton=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:0})+' t';
 const usd=n=>'US$ '+money(n),signed=n=>(n>0?'+':'')+money(n);
 const min=a=>Math.min(...a),max=a=>Math.max(...a),median=a=>{const b=a.slice().sort((x,y)=>x-y),i=Math.floor(b.length/2);return b.length%2?b[i]:(b[i-1]+b[i])/2;};
 const regions={chicago:'Estados Unidos / CBOT',brazil:'Brasil / Originação',china:'China / Demanda',ocean:'Marítimo / Logística'};
-function fob(r,o,p,rules){const t=root.TGCommercial.freightUsd(o,p,r,rules);return Number.isFinite(t)&&t>0?o.price_brl_saca/r.saca_to_t/r.usd+t+rules.fobbing_usd_t:null;}
-function opportunities(r,ports,rules){
- const all=[];for(const p of ports)for(const o of r.offers_exw){const c=fob(r,o,p.key,rules);if(c===null)continue;for(const f of r.ocean_freight.filter(x=>x.allowed_ports.includes(p.key)))for(const b of r.china_offers){const sale=(r.cbot_cent_bu+b.basis_cent_bu)*r.conv_centbu_to_usd_t;all.push({port:p.key,offer:o.id,freight:f.id,bid:b.id,volume:o.volume_t,fob:c,cfr:c+f.usd_t,sale,margin:sale-c-f.usd_t});}}
+function fob(r,o,p,rules,modal='road'){const m=root.TGCommercial.logistics(o,p,r,rules).find(x=>x.id===modal);const t=m?(modal==='road'?root.TGCommercial.freightUsd(o,p,r,rules):m.brl_t/r.usd):null;return Number.isFinite(t)&&t>0?o.price_brl_saca/r.saca_to_t/r.usd+t+rules.fobbing_usd_t:null;}
+function opportunities(r,ports,rules,allModals=false){
+ const all=[];for(const p of ports)for(const o of r.offers_exw)for(const modal of (allModals?root.TGCommercial.logistics(o,p.key,r,rules).map(m=>m.id):['road'])){const c=fob(r,o,p.key,rules,modal);if(c===null)continue;for(const f of r.ocean_freight.filter(x=>x.allowed_ports.includes(p.key)))for(const b of r.china_offers){const sale=(r.cbot_cent_bu+b.basis_cent_bu)*r.conv_centbu_to_usd_t;all.push({port:p.key,modal,offer:o.id,freight:f.id,bid:b.id,volume:o.volume_t,fob:c,cfr:c+f.usd_t,sale,margin:sale-c-f.usd_t});}}
  return all;
 }
 function summary(r,prev,ports,rules){
@@ -22,8 +22,8 @@ function regional(r,prev,ports,rules,preview=false){
 }
 function feedback(r,report,state,ports,rules){
  const items=[],add=(kind,title,body)=>items.push({kind,title,body}),name=k=>ports.find(p=>p.key===k)?.label||k,b=report.book,a=report.accounting,prior=state.confirmed.exw[report.round];
- if(prior){const eligible=r.offers_exw.map(o=>fob(r,o,prior.corredor,rules)).filter(Number.isFinite),med=median(eligible),diff=prior.cost_usd_t-med;
- add(diff<=.005?'good':'warn','Competitividade da originação',name(prior.corredor)+': FOB '+usd(prior.cost_usd_t)+'/t; mediana das '+eligible.length+' ofertas elegíveis '+usd(med)+'/t. '+(Math.abs(diff)<.005?'Na mediana.':usd(Math.abs(diff))+'/t '+(diff<0?'abaixo':'acima')+' da mediana.')+' Lote de '+ton(prior.volume_t)+'.');}
+ if(prior){const eligible=r.offers_exw.flatMap(o=>root.TGCommercial.logistics(o,prior.corredor,r,rules).map(m=>fob(r,o,prior.corredor,rules,m.id))).filter(Number.isFinite),med=median(eligible),diff=prior.cost_usd_t-med;
+ add(diff<=.005?'good':'warn','Competitividade da originação',name(prior.corredor)+': FOB '+usd(prior.cost_usd_t)+'/t; mediana das '+eligible.length+' ofertas elegíveis '+usd(med)+'/t. '+(Math.abs(diff)<.005?'Na mediana.':usd(Math.abs(diff))+'/t '+(diff<0?'abaixo':'acima')+' da mediana.')+' Volume comprado '+ton(prior.volume_t)+'.');const opts=root.TGCommercial.logistics(prior,prior.corredor,r,rules);if(opts.length>1){const best=opts.reduce((a,b)=>a.brl_t<=b.brl_t?a:b),chosen=opts.find(m=>m.id===(prior.modal||'road'));const gap=chosen.brl_t-best.brl_t;add(gap<.005?'good':'info','Eficiência logística',chosen.label+' · '+(gap<.005?'menor custo do mesmo lote e corredor.':'custo adicional indicativo R$ '+money(gap)+'/t frente a '+best.label+' (R$ '+money(gap*prior.volume_t)+' no volume comprado).'));}}
  const sale=state.confirmed.china[report.round];if(sale){const best=max(r.china_offers.map(o=>o.basis_cent_bu)),gap=best-sale.basis_cent_bu;
  add(gap<=.005?'good':'info','Venda CFR','BID contratado '+signed(sale.basis_cent_bu)+' c/bu; melhor BID da rodada '+signed(best)+' c/bu. '+(gap>.005?'Diferença indicativa de '+usd(gap*r.conv_centbu_to_usd_t)+'/t. ':'')+'Receita depende da execução integral do navio.');}
  const port=state.freightPlanByRound[report.round],newPlan=state.freightPlansByPort[port];if(newPlan){const offers=r.ocean_freight.filter(o=>o.allowed_ports.includes(port)),cheapest=min(offers.map(o=>o.usd_t));
