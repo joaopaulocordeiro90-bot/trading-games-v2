@@ -1,0 +1,44 @@
+/* Academy & transparent provisional scorecard. No DOM dependencies. */
+(function(root){
+'use strict';
+const money=x=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function lessons(data){
+ const r=data.scenarios.find(s=>s.active!==false).rounds[0],o=r.offers_exw.find(x=>x.id===3),e=root.TGCommercial.createScenarioEngine(data),c=e.cost(o,'santos'),sea=r.ocean_freight.find(x=>x.id===3),bid=r.china_offers[0],cfr=c.fobUsdT+sea.usd_t,price=e.salePrice(bid);
+ const calc=(title,concept,question,answer,unit,formula,tolerance=.06)=>({title,concept,question,answer,unit,formula,tolerance,type:'number'});
+ return [
+ {title:'O papel do trader',concept:'A operação conecta originação, corredor de exportação, frete marítimo e venda CFR. O lucro depende do conjunto, não apenas do menor preço de compra.',question:'Qual decisão protege a margem comercial?',options:['Comprar sempre a saca mais barata','Comparar receita, custos e capacidade de executar','Contratar frete sem avaliar o estoque'],answer:1,formula:'Compare todos os elos da operação.',type:'choice'},
+ calc('Chicago, dólar e basis','Chicago em c/bu; basis é o diferencial sobre a referência futura. O flat price em US$/t resulta da soma de Chicago e basis multiplicada pelo fator de conversão.','Com Chicago a '+r.cbot_cent_bu+' c/bu e BID de +'+bid.basis_cent_bu+' c/bu, qual o preço CFR em US$/t?',price,'US$/t','('+r.cbot_cent_bu+' + '+bid.basis_cent_bu+') × '+r.conv_centbu_to_usd_t),
+ calc('Originação EXW','Uma saca de soja contém 60 kg. Divida o preço por 0,06 e pelo câmbio para converter R$/sc em US$/t.','Rio Verde: R$ '+money(o.price_brl_saca)+'/sc; dólar R$ '+money(r.usd)+'. Qual o custo EXW?',c.exwUsdT,'US$/t',o.price_brl_saca+' / '+r.saca_to_t+' / '+r.usd),
+ calc('Corredor e custo FOB','FOB equivalente soma soja interior, frete interno e fobbing. O corredor mais barato não é necessariamente o que tem o menor preço da soja.','Some EXW de '+money(c.exwUsdT)+', frete interno de '+money(c.inlandUsdT)+' e fobbing de '+money(c.fobbingUsdT)+'. Qual o custo FOB Santos?',c.fobUsdT,'US$/t','EXW + frete interno + fobbing'),
+ calc('Frete marítimo','O frete marítimo conecta o FOB brasileiro ao custo CFR de destino. A capacidade e o prazo de embarque também importam.','FOB Santos de US$ '+money(c.fobUsdT)+'/t e marítimo de US$ '+money(sea.usd_t)+'/t. Qual o custo CFR?',cfr,'US$/t','FOB + marítimo'),
+ calc('Venda CFR e margem','Compare a venda CFR com o custo CFR equivalente. A margem indicativa por tonelada não inclui demurrage, multas, hedge ou custos financeiros.','Venda de US$ '+money(price)+'/t e custo CFR de US$ '+money(cfr)+'/t. Qual a margem bruta indicativa?',price-cfr,'US$/t','Venda CFR − custo CFR',.1),
+ {title:'Book e exposição',concept:'Estoque físico e vendas pendentes são posições diferentes. Um BID de 60.000 t sem estoque suficiente cria risco de execução. MTM físico marca apenas estoque não liquidado.',question:'Você comprou 18.000 t e vendeu 60.000 t. Qual a exposição líquida em volume?',options:['LONG 42.000 t','FLAT','SHORT 42.000 t'],answer:2,formula:'18.000 − 60.000 = −42.000 t.',type:'choice'},
+ {title:'Operação assistida',concept:'Experimente uma operação completa em um ambiente separado. Suas decisões aqui não alteram a partida de dez rodadas.',question:'Complete a prática: três compras em Santos, um BID e um frete na terceira rodada. Observe a execução FIFO e o resultado.',type:'practice'}
+ ];
+}
+function parseNumber(v){const s=String(v).trim().replace(/\s/g,'');if(!s)return NaN;if(!/^[+-]?\d+(?:[.,]\d+)?$/.test(s))return NaN;return Number(s.replace(',','.'));}
+function check(lesson,value){if(lesson.type==='choice')return String(value)===String(lesson.answer);if(lesson.type==='number'){const n=parseNumber(value);return Number.isFinite(n)&&Math.abs(n-lesson.answer)<=lesson.tolerance;}return false;}
+function practice(data){const e=root.TGCommercial.createScenarioEngine(data);let i=0;return {engine:e,get index(){return i},step(){if(i===0){e.buy(3,'santos');e.advance();}else if(i===1){e.buy(1,'santos');e.advance();}else if(i===2){e.buy(3,'santos');e.sell(1);e.contract(3,'santos',3,3);e.advance();}else return false;i++;return true;}};}
+function score(engine,data){
+ const st=engine.state,a=engine.accounting(),b=engine.book(),rounds=data.scenarios.find(s=>s.id===st.scenarioId).rounds;
+ if(!st.finished)throw Error('Avaliação somente após o encerramento.');
+ const clamp=x=>Math.max(0,Math.min(1,x)),sum=(xs,fn)=>xs.reduce((s,x)=>s+fn(x),0);
+ const purchases=Object.entries(st.confirmed.exw);
+ const volume=b.originVol;
+ const weighted=sum(purchases,([key,o])=>{const r=rounds[Number(key)-1],eligible=r.offers_exw.filter(v=>Number.isFinite(v.inland_by_corridor[o.corredor]));const f=v=>v.price_brl_saca/r.saca_to_t/r.usd+v.inland_by_corridor[o.corredor]+data.rules.fobbing_usd_t;const best=Math.min(...eligible.map(f)),worst=Math.max(...eligible.map(f));return o.volume_t*(worst-best<1e-8?1:clamp((worst-o.cost_usd_t)/(worst-best)));});
+ const sold=b.soldVol,capacity=b.freightTotalVol,executed=a.executedVolume,committed=Math.max(sold,capacity,volume);
+ const completed=Object.values(st.freightPlansByPort).filter(p=>p.shipComplete),all=Object.values(st.freightPlansByPort);
+ const onTime=completed.filter(p=>p.shippedRound<=p.targetRound).length;
+ const marginRatio=a.revenue>0?clamp(a.realizedPnl/a.revenue/.05):0;
+ const parts=[
+ {name:'Qualidade da originação',max:25,value:volume?25*weighted/volume:0,detail:'Competitividade do FOB contratado frente às ofertas da mesma rodada e porto, ponderada por volume.'},
+ {name:'Margem comercial',max:25,value:25*marginRatio,detail:'Margem contabilizada sobre receita: 5% ou mais atinge o teto; margem negativa não pontua.'},
+ {name:'Gestão de risco',max:20,value:committed?20*clamp(1-(a.inventoryVolume+sold-executed)/committed):0,detail:'Exposição residual e vendas não executadas reduzem a nota.'},
+ {name:'Execução logística',max:15,value:capacity?15*clamp(executed/capacity):0,detail:'Proporção da capacidade contratada efetivamente executada.'},
+ {name:'Disciplina operacional',max:15,value:all.length?15*(.5*completed.length/all.length+.5*onTime/all.length):0,detail:'Conclusão dos navios e cumprimento da janela.'}
+ ];for(const p of parts)p.value=Math.round(p.value*10)/10;
+ const evaluated=!!(volume||sold||capacity);
+ return {evaluated,total:evaluated?Math.round(sum(parts,p=>p.value)):null,parts,provisional:true,note:evaluated?'Pesos e referência de margem provisórios; não constituem aprovação ou ranking oficial.':'Sem operações: não há desempenho comercial suficiente para atribuir nota.'};
+}
+root.TGAcademy={lessons,check,parseNumber,practice,score};
+})(typeof window!=='undefined'?window:globalThis);
