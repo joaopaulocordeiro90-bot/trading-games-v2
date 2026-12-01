@@ -1,0 +1,10 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+require('../commercial-engine.js');require('../guided-academy.js');
+const data=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/guided/gameData.json'),'utf8'));
+test('eight lessons and all correct/incorrect answers',()=>{const l=TGAcademy.lessons(data);assert.equal(l.length,8);for(const x of l.slice(0,7)){assert.ok(TGAcademy.check(x,x.type==='number'?x.answer.toFixed(2).replace('.',','):x.answer));assert.equal(TGAcademy.check(x,''),false);}assert.equal(TGAcademy.check(l[0],0),false);assert.equal(TGAcademy.check(l[2],'wrong'),false);assert.equal(TGAcademy.check(l[2],'1.234,56'),false);});
+test('practice completes 60k; real game remains independent',()=>{const p=TGAcademy.practice(data),real=TGCommercial.createScenarioEngine(data);assert.equal(p.index,0);assert.ok(p.step());assert.ok(p.step());assert.ok(p.step());assert.equal(p.index,3);assert.equal(p.engine.book().executedVolume,60000);assert.equal(p.step(),false);assert.equal(real.state.round,1);assert.equal(real.book().originVol,0);});
+test('no trades cannot receive a score or approval',()=>{const e=TGCommercial.createScenarioEngine(data);assert.throws(()=>TGAcademy.score(e,data));while(!e.state.finished)e.advance();const s=TGAcademy.score(e,data);assert.equal(s.evaluated,false);assert.equal(s.total,null);});
+test('score components bounded and sum reconciles',()=>{const p=TGAcademy.practice(data);p.step();p.step();p.step();while(!p.engine.state.finished)p.engine.advance();const s=TGAcademy.score(p.engine,data);assert.equal(s.evaluated,true);assert.equal(s.provisional,true);assert.equal(s.parts.reduce((a,x)=>a+x.max,0),100);assert.ok(s.parts.every(x=>x.value>=0&&x.value<=x.max));assert.equal(s.total,Math.round(s.parts.reduce((a,x)=>a+x.value,0)));});
+test('unbacked sale and freight cannot earn positive execution score',()=>{const e=TGCommercial.createScenarioEngine(data);e.sell(1);e.contract(3,'santos',1,1);while(!e.state.finished)e.advance();const s=TGAcademy.score(e,data);assert.equal(s.total,0);});
