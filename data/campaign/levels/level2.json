@@ -1,0 +1,1028 @@
+{
+  "id": 2,
+  "code": "L2",
+  "name": "Mais alternativas logísticas",
+  "status": "active",
+  "rounds": 5,
+  "scenarioId": 2,
+  "targetVolumeT": 60000,
+  "targetBasisCentBu": 130,
+  "fixedSaleBasisCentBu": 140,
+  "fixedPort": "santos",
+  "fixedPortLabel": "Santos",
+  "fixedDestination": "N. China",
+  "fixedFreightUsdT": 43.5,
+  "fixedFobbingUsdT": 11.5,
+  "summary": "Cinco rodadas: escolha rodo direto ou rodo + ferro via Rio Verde ou Rondonópolis.",
+  "rules": {
+    "ship_sizes_t": [
+      60000
+    ],
+    "rounds": 5,
+    "time_control_enabled": false,
+    "conversion": {
+      "centbu_to_usd_t_default": 0.367437,
+      "saca_to_t_default": 0.06
+    },
+    "fobbing_usd_t": 11.5,
+    "penalties": {}
+  },
+  "sourceInfo": {
+    "market": "Origens e fretes rodoviários ancorados na base BRZ Fretes S46 (08–14/11/2026), grãos, sem ICMS. Índices de rodadas, tarifas ferroviárias, volumes, preços EXW e notícias são simulados. Referência física de 12/11/2026 do BRZ Replacement para retirada fev/27 quando disponível. Acesso local Rio Verde–terminal: R$ 45/t de referência exclusivamente didática.",
+    "rail": "Malha Norte, Malha Central e Malha Paulista. Tarifas e custos rodoviários simulados; transbordo incluído na tarifa ferroviária. Traçado oficial ANTT/Infra S.A. quando disponível, sem desenho esquemático como substituto.",
+    "source": "https://www.gov.br/antt/pt-br/assuntos/ultimas-noticias/antt-realizou-visita-tecnica-na-ferrovia-norte-sul"
+  },
+  "scenario": {
+    "id": 2,
+    "name": "Mais alternativas logísticas",
+    "active": true,
+    "rounds": [
+      {
+        "round": 1,
+        "usd": 5.55,
+        "cbot_cent_bu": 1175,
+        "rail_brl_t": 210,
+        "road_index": 100,
+        "feeder_index": 100,
+        "physical_reference": {
+          "city": "Rio Verde",
+          "uf": "GO",
+          "price_brl_sc": 129
+        },
+        "news": "A desaceleração dos embarques de milho libera caminhões no Centro-Oeste. Transportadoras oferecem novas viagens com menor antecedência. Em Mato Grosso, a ocupação das janelas de Rondonópolis ainda sustenta as indicações ferroviárias. A demanda externa por soja segue lenta.",
+        "master_news": "A desaceleração dos embarques de milho libera caminhões no Centro-Oeste. Transportadoras oferecem novas viagens com menor antecedência. Em Mato Grosso, a ocupação das janelas de Rondonópolis ainda sustenta as indicações ferroviárias. A demanda externa por soja segue lenta.",
+        "market_headline": "A desaceleração dos embarques de milho libera caminhões no Centro-Oeste. Transportadoras oferecem novas viagens com menor antecedência. Em Mato Grosso, a ocupação das janelas de Rondonópolis ainda sustenta as indicações ferroviárias. A demanda externa por soja segue lenta.",
+        "market_signal": "A maior disponibilidade de caminhões pode aliviar tanto o rodo direto quanto o acesso aos terminais. Rio Verde tende a manter a tarifa; Rondonópolis sinaliza um pequeno reajuste.",
+        "previous_news_review": "Abertura: fretes próximos do equilíbrio, com diferenças relevantes por praça.",
+        "decision_prompt": "Escolha uma origem e um modal, ou avance sem comprar.",
+        "offers_exw": [
+          {
+            "id": 1,
+            "city": "Jataí",
+            "uf": "GO",
+            "lat": -17.881,
+            "lng": -51.715,
+            "label": "Jataí GO",
+            "price_brl_saca": 122,
+            "volume_t": 15000,
+            "freight_brl_t_santos": 295,
+            "rail_brl_t": 210,
+            "logistics": {
+              "road": {
+                "brl_t": 295
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 60,
+                "rail_brl_t": 210,
+                "brl_t": 270
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.55,
+            "ref_cbot_cent_bu": 1175,
+            "freight_brl_t_rio_verde": 60,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 295,
+              "feeder_brl_t": 59,
+              "terminal": "rio_verde",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 133,
+              "scenario_adjustment_brl_sc": -11
+            }
+          },
+          {
+            "id": 2,
+            "city": "Sorriso",
+            "uf": "MT",
+            "lat": -12.545,
+            "lng": -55.711,
+            "label": "Sorriso MT",
+            "price_brl_saca": 112,
+            "volume_t": 14000,
+            "freight_brl_t_santos": 520,
+            "rail_brl_t": 315,
+            "logistics": {
+              "road": {
+                "brl_t": 520
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 195,
+                "rail_brl_t": 315,
+                "brl_t": 510
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.55,
+            "ref_cbot_cent_bu": 1175,
+            "freight_brl_t_rondonopolis": 195,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 520,
+              "feeder_brl_t": 195,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 121.5,
+              "scenario_adjustment_brl_sc": -9.5
+            }
+          },
+          {
+            "id": 3,
+            "city": "Itumbiara",
+            "uf": "GO",
+            "lat": -18.42,
+            "lng": -49.215,
+            "label": "Itumbiara GO",
+            "price_brl_saca": 126.5,
+            "volume_t": 18000,
+            "freight_brl_t_santos": 250,
+            "rail_brl_t": 210,
+            "logistics": {
+              "road": {
+                "brl_t": 250
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 80,
+                "rail_brl_t": 210,
+                "brl_t": 290
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.55,
+            "ref_cbot_cent_bu": 1175,
+            "freight_brl_t_rio_verde": 80,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 250,
+              "feeder_brl_t": 80,
+              "terminal": "rio_verde",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "simulated_no_matching_feb27_reference"
+            }
+          },
+          {
+            "id": 4,
+            "city": "Nova Mutum",
+            "uf": "MT",
+            "lat": -13.823,
+            "lng": -56.082,
+            "label": "Nova Mutum MT",
+            "price_brl_saca": 114,
+            "volume_t": 16000,
+            "freight_brl_t_santos": 500,
+            "rail_brl_t": 315,
+            "logistics": {
+              "road": {
+                "brl_t": 500
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 175,
+                "rail_brl_t": 315,
+                "brl_t": 490
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.55,
+            "ref_cbot_cent_bu": 1175,
+            "freight_brl_t_rondonopolis": 175,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 500,
+              "feeder_brl_t": 175,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "simulated_no_matching_feb27_reference"
+            }
+          }
+        ],
+        "impact_next": {
+          "cbot_cent_bu": -7,
+          "usd_brl": 0.01,
+          "rail_brl_t": 0,
+          "road_index": -13,
+          "feeder_index": -10,
+          "physical_reference_brl_sc": -2,
+          "rail_rondonopolis_brl_t": 10
+        },
+        "rail_tariffs": {
+          "rio_verde": 210,
+          "rondonopolis": 315
+        }
+      },
+      {
+        "round": 2,
+        "usd": 5.56,
+        "cbot_cent_bu": 1168,
+        "rail_brl_t": 210,
+        "road_index": 87,
+        "feeder_index": 90,
+        "physical_reference": {
+          "city": "Rio Verde",
+          "uf": "GO",
+          "price_brl_sc": 127
+        },
+        "news": "Com menor ocupação dos trens, Rio Verde anuncia descontos para novas janelas. Rondonópolis também indica redução de tarifas. Importadores asiáticos voltam a consultar soja brasileira e o dólar ganha sustentação.",
+        "master_news": "Com menor ocupação dos trens, Rio Verde anuncia descontos para novas janelas. Rondonópolis também indica redução de tarifas. Importadores asiáticos voltam a consultar soja brasileira e o dólar ganha sustentação.",
+        "market_headline": "Com menor ocupação dos trens, Rio Verde anuncia descontos para novas janelas. Rondonópolis também indica redução de tarifas. Importadores asiáticos voltam a consultar soja brasileira e o dólar ganha sustentação.",
+        "market_signal": "As novas tarifas deverão aparecer na próxima sessão. Chicago e o físico podem reagir às consultas externas; compare os custos completos dos dois modais.",
+        "previous_news_review": "O rodoviário cedeu com maior oferta de caminhões. Chicago recuou e a referência física perdeu sustentação. Rondonópolis: tarifa subiu para R$ 325/t.",
+        "decision_prompt": "Escolha uma origem e um modal, ou avance sem comprar.",
+        "offers_exw": [
+          {
+            "id": 1,
+            "city": "Primavera do Leste",
+            "uf": "MT",
+            "lat": -15.5608,
+            "lng": -54.2979,
+            "label": "Primavera do Leste MT",
+            "price_brl_saca": 120,
+            "volume_t": 15000,
+            "freight_brl_t_santos": 375,
+            "rail_brl_t": 325,
+            "logistics": {
+              "road": {
+                "brl_t": 375
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 85,
+                "rail_brl_t": 325,
+                "brl_t": 410
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.56,
+            "ref_cbot_cent_bu": 1168,
+            "freight_brl_t_rondonopolis": 85,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 430,
+              "feeder_brl_t": 95,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 127.5,
+              "scenario_adjustment_brl_sc": -7.5
+            }
+          },
+          {
+            "id": 2,
+            "city": "Cristalina",
+            "uf": "GO",
+            "lat": -16.768,
+            "lng": -47.613,
+            "label": "Cristalina GO",
+            "price_brl_saca": 122,
+            "volume_t": 16000,
+            "freight_brl_t_santos": 260,
+            "rail_brl_t": 210,
+            "logistics": {
+              "road": {
+                "brl_t": 260
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 140,
+                "rail_brl_t": 210,
+                "brl_t": 350
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.56,
+            "ref_cbot_cent_bu": 1168,
+            "freight_brl_t_rio_verde": 140,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 300,
+              "feeder_brl_t": 155,
+              "terminal": "rio_verde",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "simulated_no_matching_feb27_reference"
+            }
+          },
+          {
+            "id": 3,
+            "city": "Lucas do Rio Verde",
+            "uf": "MT",
+            "lat": -13.052,
+            "lng": -55.911,
+            "label": "Lucas do Rio Verde MT",
+            "price_brl_saca": 116.5,
+            "volume_t": 14000,
+            "freight_brl_t_santos": 450,
+            "rail_brl_t": 325,
+            "logistics": {
+              "road": {
+                "brl_t": 450
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 170,
+                "rail_brl_t": 325,
+                "brl_t": 495
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.56,
+            "ref_cbot_cent_bu": 1168,
+            "freight_brl_t_rondonopolis": 170,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 515,
+              "feeder_brl_t": 190,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "simulated_no_matching_feb27_reference"
+            }
+          },
+          {
+            "id": 4,
+            "city": "Jataí",
+            "uf": "GO",
+            "lat": -17.881,
+            "lng": -51.715,
+            "label": "Jataí GO",
+            "price_brl_saca": 124,
+            "volume_t": 17000,
+            "freight_brl_t_santos": 255,
+            "rail_brl_t": 210,
+            "logistics": {
+              "road": {
+                "brl_t": 255
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 55,
+                "rail_brl_t": 210,
+                "brl_t": 265
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.56,
+            "ref_cbot_cent_bu": 1168,
+            "freight_brl_t_rio_verde": 55,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 295,
+              "feeder_brl_t": 59,
+              "terminal": "rio_verde",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 133,
+              "scenario_adjustment_brl_sc": -9
+            }
+          }
+        ],
+        "impact_next": {
+          "cbot_cent_bu": 22,
+          "usd_brl": 0.06,
+          "rail_brl_t": -35,
+          "road_index": 3,
+          "feeder_index": 1,
+          "physical_reference_brl_sc": 3,
+          "rail_rondonopolis_brl_t": -30
+        },
+        "rail_tariffs": {
+          "rio_verde": 210,
+          "rondonopolis": 325
+        }
+      },
+      {
+        "round": 3,
+        "usd": 5.62,
+        "cbot_cent_bu": 1190,
+        "rail_brl_t": 175,
+        "road_index": 90,
+        "feeder_index": 91,
+        "physical_reference": {
+          "city": "Rio Verde",
+          "uf": "GO",
+          "price_brl_sc": 130
+        },
+        "news": "A colheita avança no Sudoeste de Goiás e a programação de retiradas se concentra. Transportadoras encurtam a validade das indicações. Em Mato Grosso, a demanda por espaço ferroviário aumenta. Fundos recompõem posições compradas em Chicago.",
+        "master_news": "A colheita avança no Sudoeste de Goiás e a programação de retiradas se concentra. Transportadoras encurtam a validade das indicações. Em Mato Grosso, a demanda por espaço ferroviário aumenta. Fundos recompõem posições compradas em Chicago.",
+        "market_headline": "A colheita avança no Sudoeste de Goiás e a programação de retiradas se concentra. Transportadoras encurtam a validade das indicações. Em Mato Grosso, a demanda por espaço ferroviário aumenta. Fundos recompõem posições compradas em Chicago.",
+        "market_signal": "O rodoviário e os acessos aos terminais podem encarecer. A pressão ferroviária tende a ser mais intensa em Rondonópolis; Rio Verde ainda dispõe de janelas com preços menores.",
+        "previous_news_review": "A ferrovia reduziu a tarifa, Chicago reagiu às consultas externas e o dólar se firmou. O físico se recuperou. Rondonópolis: tarifa cedeu para R$ 295/t.",
+        "decision_prompt": "Escolha uma origem e um modal, ou avance sem comprar.",
+        "offers_exw": [
+          {
+            "id": 1,
+            "city": "Rio Verde",
+            "uf": "GO",
+            "lat": -17.797,
+            "lng": -50.926,
+            "label": "Rio Verde GO",
+            "price_brl_saca": 130.5,
+            "volume_t": 18000,
+            "freight_brl_t_santos": 260,
+            "rail_brl_t": 175,
+            "logistics": {
+              "road": {
+                "brl_t": 260
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 40,
+                "rail_brl_t": 175,
+                "brl_t": 215
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.62,
+            "ref_cbot_cent_bu": 1190,
+            "freight_brl_t_rio_verde": 40,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 290,
+              "feeder_brl_t": 45,
+              "terminal": "rio_verde",
+              "feeder_kind": "simulated_local_access"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 133,
+              "scenario_adjustment_brl_sc": -2.5
+            }
+          },
+          {
+            "id": 2,
+            "city": "Campo Novo do Parecis",
+            "uf": "MT",
+            "lat": -13.674,
+            "lng": -57.892,
+            "label": "Campo Novo do Parecis MT",
+            "price_brl_saca": 113.5,
+            "volume_t": 14000,
+            "freight_brl_t_santos": 460,
+            "rail_brl_t": 295,
+            "logistics": {
+              "road": {
+                "brl_t": 460
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 170,
+                "rail_brl_t": 295,
+                "brl_t": 465
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.62,
+            "ref_cbot_cent_bu": 1190,
+            "freight_brl_t_rondonopolis": 170,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 510,
+              "feeder_brl_t": 185,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "simulated_no_matching_feb27_reference"
+            }
+          },
+          {
+            "id": 3,
+            "city": "Itumbiara",
+            "uf": "GO",
+            "lat": -18.42,
+            "lng": -49.215,
+            "label": "Itumbiara GO",
+            "price_brl_saca": 132.5,
+            "volume_t": 16000,
+            "freight_brl_t_santos": 225,
+            "rail_brl_t": 175,
+            "logistics": {
+              "road": {
+                "brl_t": 225
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 75,
+                "rail_brl_t": 175,
+                "brl_t": 250
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.62,
+            "ref_cbot_cent_bu": 1190,
+            "freight_brl_t_rio_verde": 75,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 250,
+              "feeder_brl_t": 80,
+              "terminal": "rio_verde",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "simulated_no_matching_feb27_reference"
+            }
+          },
+          {
+            "id": 4,
+            "city": "Sapezal",
+            "uf": "MT",
+            "lat": -13.543,
+            "lng": -58.815,
+            "label": "Sapezal MT",
+            "price_brl_saca": 119,
+            "volume_t": 17000,
+            "freight_brl_t_santos": 475,
+            "rail_brl_t": 295,
+            "logistics": {
+              "road": {
+                "brl_t": 475
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 180,
+                "rail_brl_t": 295,
+                "brl_t": 475
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.62,
+            "ref_cbot_cent_bu": 1190,
+            "freight_brl_t_rondonopolis": 180,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 525,
+              "feeder_brl_t": 200,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 121.5,
+              "scenario_adjustment_brl_sc": -2.5
+            }
+          }
+        ],
+        "impact_next": {
+          "cbot_cent_bu": 15,
+          "usd_brl": -0.02,
+          "rail_brl_t": 5,
+          "road_index": 23,
+          "feeder_index": 21,
+          "physical_reference_brl_sc": 3,
+          "rail_rondonopolis_brl_t": 40
+        },
+        "rail_tariffs": {
+          "rio_verde": 175,
+          "rondonopolis": 295
+        }
+      },
+      {
+        "round": 4,
+        "usd": 5.6,
+        "cbot_cent_bu": 1205,
+        "rail_brl_t": 180,
+        "road_index": 113,
+        "feeder_index": 112,
+        "physical_reference": {
+          "city": "Rio Verde",
+          "uf": "GO",
+          "price_brl_sc": 133
+        },
+        "news": "A demanda por capacidade ferroviária cresce nos dois terminais. Rio Verde sinaliza a retirada dos descontos, enquanto Rondonópolis também reajusta as próximas janelas. Caminhões começam a retornar de descargas em Santos. O dólar ganha força e Chicago perde sustentação.",
+        "master_news": "A demanda por capacidade ferroviária cresce nos dois terminais. Rio Verde sinaliza a retirada dos descontos, enquanto Rondonópolis também reajusta as próximas janelas. Caminhões começam a retornar de descargas em Santos. O dólar ganha força e Chicago perde sustentação.",
+        "market_headline": "A demanda por capacidade ferroviária cresce nos dois terminais. Rio Verde sinaliza a retirada dos descontos, enquanto Rondonópolis também reajusta as próximas janelas. Caminhões começam a retornar de descargas em Santos. O dólar ganha força e Chicago perde sustentação.",
+        "market_signal": "O rodoviário pode recuperar competitividade, sobretudo onde o acesso ao terminal é caro. A alta do dólar não elimina a necessidade de comparar os custos em reais.",
+        "previous_news_review": "A concentração das retiradas elevou os fretes rodoviários. Chicago e o físico avançaram, e a ferrovia permaneceu competitiva. Rondonópolis: tarifa subiu para R$ 335/t.",
+        "decision_prompt": "Escolha uma origem e um modal, ou avance sem comprar.",
+        "offers_exw": [
+          {
+            "id": 1,
+            "city": "Sinop",
+            "uf": "MT",
+            "lat": -11.864,
+            "lng": -55.504,
+            "label": "Sinop MT",
+            "price_brl_saca": 112.5,
+            "volume_t": 14000,
+            "freight_brl_t_santos": 605,
+            "rail_brl_t": 335,
+            "logistics": {
+              "road": {
+                "brl_t": 605
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 235,
+                "rail_brl_t": 335,
+                "brl_t": 570
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.6,
+            "ref_cbot_cent_bu": 1205,
+            "freight_brl_t_rondonopolis": 235,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 535,
+              "feeder_brl_t": 210,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 122,
+              "scenario_adjustment_brl_sc": -9.5
+            }
+          },
+          {
+            "id": 2,
+            "city": "Jataí",
+            "uf": "GO",
+            "lat": -17.881,
+            "lng": -51.715,
+            "label": "Jataí GO",
+            "price_brl_saca": 134,
+            "volume_t": 17000,
+            "freight_brl_t_santos": 335,
+            "rail_brl_t": 180,
+            "logistics": {
+              "road": {
+                "brl_t": 335
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 65,
+                "rail_brl_t": 180,
+                "brl_t": 245
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.6,
+            "ref_cbot_cent_bu": 1205,
+            "freight_brl_t_rio_verde": 65,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 295,
+              "feeder_brl_t": 59,
+              "terminal": "rio_verde",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 133,
+              "scenario_adjustment_brl_sc": 1
+            }
+          },
+          {
+            "id": 3,
+            "city": "Primavera do Leste",
+            "uf": "MT",
+            "lat": -15.5608,
+            "lng": -54.2979,
+            "label": "Primavera do Leste MT",
+            "price_brl_saca": 118.5,
+            "volume_t": 16000,
+            "freight_brl_t_santos": 485,
+            "rail_brl_t": 335,
+            "logistics": {
+              "road": {
+                "brl_t": 485
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 105,
+                "rail_brl_t": 335,
+                "brl_t": 440
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.6,
+            "ref_cbot_cent_bu": 1205,
+            "freight_brl_t_rondonopolis": 105,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 430,
+              "feeder_brl_t": 95,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 127.5,
+              "scenario_adjustment_brl_sc": -9
+            }
+          },
+          {
+            "id": 4,
+            "city": "Chapadão do Sul",
+            "uf": "MS",
+            "lat": -18.795,
+            "lng": -52.623,
+            "label": "Chapadão do Sul MS",
+            "price_brl_saca": 125,
+            "volume_t": 15000,
+            "freight_brl_t_santos": 350,
+            "rail_brl_t": 180,
+            "logistics": {
+              "road": {
+                "brl_t": 350
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 120,
+                "rail_brl_t": 180,
+                "brl_t": 300
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.6,
+            "ref_cbot_cent_bu": 1205,
+            "freight_brl_t_rio_verde": 120,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 310,
+              "feeder_brl_t": 108,
+              "terminal": "rio_verde",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "simulated_no_matching_feb27_reference"
+            }
+          }
+        ],
+        "impact_next": {
+          "cbot_cent_bu": -7,
+          "usd_brl": 0.06,
+          "rail_brl_t": 75,
+          "road_index": -12,
+          "feeder_index": -8,
+          "physical_reference_brl_sc": 1,
+          "rail_rondonopolis_brl_t": 45
+        },
+        "rail_tariffs": {
+          "rio_verde": 180,
+          "rondonopolis": 335
+        }
+      },
+      {
+        "round": 5,
+        "usd": 5.66,
+        "cbot_cent_bu": 1198,
+        "rail_brl_t": 255,
+        "road_index": 101,
+        "feeder_index": 104,
+        "physical_reference": {
+          "city": "Rio Verde",
+          "uf": "GO",
+          "price_brl_sc": 134
+        },
+        "news": "Última janela de originação. As duas tarifas ferroviárias subiram e a disponibilidade de caminhões aliviou o rodoviário. O dólar sustenta o físico em reais, apesar da correção de Chicago.",
+        "master_news": "Última janela de originação. As duas tarifas ferroviárias subiram e a disponibilidade de caminhões aliviou o rodoviário. O dólar sustenta o físico em reais, apesar da correção de Chicago.",
+        "market_headline": "Última janela de originação. As duas tarifas ferroviárias subiram e a disponibilidade de caminhões aliviou o rodoviário. O dólar sustenta o físico em reais, apesar da correção de Chicago.",
+        "market_signal": "Complete a carga avaliando origem, modal e saldo. Não haverá outra rodada.",
+        "previous_news_review": "O fim dos descontos ferroviários e a liberação de caminhões devolveram competitividade ao rodo direto. Rondonópolis: tarifa subiu para R$ 380/t.",
+        "decision_prompt": "Última oportunidade: avalie o saldo e a meta econômica.",
+        "offers_exw": [
+          {
+            "id": 1,
+            "city": "Cristalina",
+            "uf": "GO",
+            "lat": -16.768,
+            "lng": -47.613,
+            "label": "Cristalina GO",
+            "price_brl_saca": 125.5,
+            "volume_t": 17000,
+            "freight_brl_t_santos": 305,
+            "rail_brl_t": 255,
+            "logistics": {
+              "road": {
+                "brl_t": 305
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 160,
+                "rail_brl_t": 255,
+                "brl_t": 415
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.66,
+            "ref_cbot_cent_bu": 1198,
+            "freight_brl_t_rio_verde": 160,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 300,
+              "feeder_brl_t": 155,
+              "terminal": "rio_verde",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "simulated_no_matching_feb27_reference"
+            }
+          },
+          {
+            "id": 2,
+            "city": "Sapezal",
+            "uf": "MT",
+            "lat": -13.543,
+            "lng": -58.815,
+            "label": "Sapezal MT",
+            "price_brl_saca": 117,
+            "volume_t": 15000,
+            "freight_brl_t_santos": 530,
+            "rail_brl_t": 380,
+            "logistics": {
+              "road": {
+                "brl_t": 530
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 210,
+                "rail_brl_t": 380,
+                "brl_t": 590
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.66,
+            "ref_cbot_cent_bu": 1198,
+            "freight_brl_t_rondonopolis": 210,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 525,
+              "feeder_brl_t": 200,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 121.5,
+              "scenario_adjustment_brl_sc": -4.5
+            }
+          },
+          {
+            "id": 3,
+            "city": "Rio Verde",
+            "uf": "GO",
+            "lat": -17.797,
+            "lng": -50.926,
+            "label": "Rio Verde GO",
+            "price_brl_saca": 128.5,
+            "volume_t": 18000,
+            "freight_brl_t_santos": 295,
+            "rail_brl_t": 255,
+            "logistics": {
+              "road": {
+                "brl_t": 295
+              },
+              "rail": {
+                "terminal": "rio_verde",
+                "feeder_brl_t": 45,
+                "rail_brl_t": 255,
+                "brl_t": 300
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.66,
+            "ref_cbot_cent_bu": 1198,
+            "freight_brl_t_rio_verde": 45,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 290,
+              "feeder_brl_t": 45,
+              "terminal": "rio_verde",
+              "feeder_kind": "simulated_local_access"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 133,
+              "scenario_adjustment_brl_sc": -4.5
+            }
+          },
+          {
+            "id": 4,
+            "city": "Água Boa",
+            "uf": "MT",
+            "lat": -14.052,
+            "lng": -52.158,
+            "label": "Água Boa MT",
+            "price_brl_saca": 124.5,
+            "volume_t": 14000,
+            "freight_brl_t_santos": 410,
+            "rail_brl_t": 380,
+            "logistics": {
+              "road": {
+                "brl_t": 410
+              },
+              "rail": {
+                "terminal": "rondonopolis",
+                "feeder_brl_t": 175,
+                "rail_brl_t": 380,
+                "brl_t": 555
+              }
+            },
+            "destination_port": "Santos",
+            "ref_cambio": 5.66,
+            "ref_cbot_cent_bu": 1198,
+            "freight_brl_t_rondonopolis": 175,
+            "freight_reference": {
+              "week": "2026-S46",
+              "source": "BRZ Fretes · base4626-358.pdf · grãos · sem ICMS",
+              "road_santos_brl_t": 405,
+              "feeder_brl_t": 170,
+              "terminal": "rondonopolis",
+              "feeder_kind": "observed_spot_reference"
+            },
+            "price_reference": {
+              "kind": "observed_screen_reference",
+              "date": "2026-11-12",
+              "delivery": "2027-02",
+              "brl_sc": 124,
+              "scenario_adjustment_brl_sc": 0.5
+            }
+          }
+        ],
+        "rail_tariffs": {
+          "rio_verde": 255,
+          "rondonopolis": 380
+        }
+      }
+    ]
+  },
+  "terminals": {
+    "rio_verde": {
+      "name": "Rio Verde",
+      "uf": "GO",
+      "lat": -17.7923,
+      "lng": -50.9192,
+      "location_kind": "Referência urbana até validação cartográfica"
+    },
+    "rondonopolis": {
+      "name": "Rondonópolis",
+      "uf": "MT",
+      "lat": -16.4673,
+      "lng": -54.6372,
+      "location_kind": "Referência urbana até validação cartográfica"
+    }
+  },
+  "calibrationVersion": "campaign-1.0-rc1"
+}
