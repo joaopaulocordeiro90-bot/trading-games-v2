@@ -116,15 +116,15 @@ function createScenarioEngine(raw,mode='guided',scenarioId){
  function accounting(final=state.finished){
   const ps=plans(),ss=sales(),executed=ps.filter(p=>p.shipComplete),pending=ps.filter(p=>!p.shipComplete),openSales=ss.filter(b=>b.status!=='EXECUTED'),inventory=mtm();
   const revenue=sum(executed,p=>cap*state.confirmed.china[p.linkedBidRound].price_usd_t);
-  const soy=sum(executed,p=>p.shipCostUsd),oceanExecuted=sum(executed,p=>cap*p.usd_t),oceanCommitted=sum(pending,p=>cap*p.usd_t),demurrage=sum(ps,p=>p.demurrageAcc);
+  const soy=sum(executed,p=>p.shipCostUsd),oceanExecuted=sum(executed,p=>cap*p.usd_t),pendingFreightCost=sum(pending,p=>cap*p.usd_t),oceanCommitted=final?0:pendingFreightCost,demurrage=sum(ps,p=>p.demurrageAcc);
   const salePenalty=final?openSales.length*pen.sale_cancel_no_full_ship_usd:0,freightPenalty=final?pending.length*pen.unused_ocean_freight_penalty_usd:0;
-  const oceanUnused=final?oceanCommitted:0,penalties=salePenalty+freightPenalty;
+  const oceanUnused=final?pendingFreightCost:0,penalties=salePenalty+freightPenalty;
   const cost=soy+oceanExecuted+oceanUnused+demurrage,realizedPnl=revenue-cost-penalties;
   const inventoryCost=sum(inventory,l=>l.bookValueUsd),inventoryValue=sum(inventory,l=>l.marketValueUsd),inventoryMtm=inventoryValue-inventoryCost;
-  return {revenue,soy,ocean:oceanExecuted+oceanUnused,oceanExecuted,oceanUnused,oceanCommitted,demurrage,salePenalty,freightPenalty,penalties,cost,pnl:realizedPnl,realizedPnl,inventoryCost,inventoryValue,inventoryMtm,economicPnl:realizedPnl+inventoryMtm,inventoryVolume:sum(inventory,l=>l.open_t),executedVolume:executed.length*cap,openSaleVolume:sum(openSales,b=>b.volume_t),cancelledSales:final?openSales.length:0,unusedFreights:final?pending.length:0};
+  return {revenue,soy,ocean:oceanExecuted+oceanUnused,oceanExecuted,oceanUnused,oceanCommitted,demurrage,salePenalty,freightPenalty,penalties,cost,pnl:realizedPnl,realizedPnl,inventoryCost,inventoryValue,inventoryMtm,economicPnl:realizedPnl+inventoryMtm,inventoryVolume:sum(inventory,l=>l.open_t),executedVolume:executed.length*cap,openSaleVolume:final?0:sum(openSales,b=>b.volume_t),cancelledSales:final?openSales.length:0,unusedFreights:final?pending.length:0};
  }
  function partial(){
-  const a=accounting(false);return {...a,totalRevenueUsd:a.revenue,totalCostUsd:a.cost,totalFreightUsd:a.oceanExecuted,totalDemurrageUsd:a.demurrage,pnlUsd:a.realizedPnl};
+  const a=accounting();return {...a,totalRevenueUsd:a.revenue,totalCostUsd:a.cost,totalFreightUsd:a.oceanExecuted,totalDemurrageUsd:a.demurrage,pnlUsd:a.realizedPnl};
  }
  function book(){
   const ps=plans(),ss=sales(),a=accounting(),inv=mtm(),portVolumes=Object.fromEntries(ports.map(p=>[p.key,0])),portOpenVolumes={...portVolumes};
