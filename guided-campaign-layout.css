@@ -118,3 +118,6 @@ body.campaign-desk .guided-market{display:flex;flex-direction:column;align-items
 
 /* Multimodal terminal markers */
 .rail-terminal{background:#a97831;color:#fff}.rail-terminal b{background:#855c22;color:#fff}#modal-selector table{font-size:11px}#modal-selector{margin-top:8px}#purchase-volume{width:100%}
+
+/* V3.0 local progression */
+.local-progress{margin-top:16px}.local-progress .metrics{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.local-progress .metric strong{font-size:18px}.local-progress .actions{flex-wrap:wrap}.local-progress .warning{overflow-wrap:anywhere}
