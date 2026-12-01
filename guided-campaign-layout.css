@@ -75,3 +75,9 @@ body.campaign-desk .top-actions{flex-wrap:nowrap;gap:6px}
  .campaign-money-icon{width:30px;height:30px;font-size:20px}.campaign-money-name{font-size:9px}.campaign-money-name small{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.campaign-money-icon{animation:none}}
+
+/* Fixed commercial actions and responsive market details. */
+.floating-news,.guided-drawer{top:var(--guided-top,98px)}
+.contract-actions:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 7px}.contract-actions button{font-size:12px}.mobile-market{display:none}
+@media(max-width:760px){.guided-drawer{top:auto}.floating-news{top:var(--guided-top,121px)}.mobile-market{display:block}.contract-actions button{font-size:11px;padding:6px 4px}.guided-map-desk .leaflet-control-attribution{max-width:95vw;white-space:normal}}
+@media(max-width:380px){body.campaign-desk .brand{font-size:10px;gap:5px}body.campaign-desk #map-style{max-width:66px}#guided-rounds .round-chip{width:21px}.guided-drawer{height:49dvh}}
