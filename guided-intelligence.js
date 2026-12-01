@@ -18,7 +18,7 @@ function summary(r,prev,ports,rules){
 function regional(r,prev,ports,rules,preview=false){
  const s=summary(r,prev,ports,rules),delta=s.cbotDelta===null?'':'; variação '+signed(s.cbotDelta)+' c/bu',fx=s.fxPct===null?'':'; variação '+signed(s.fxPct)+'%';
  const lines={chicago:'Chicago: '+money(s.cbot)+' c/bu'+delta+'.',brazil:'USDBRL: '+money(s.fx)+fx+'. Basis FOB Santos: '+signed(s.santos)+' c/bu.',china:'Prêmios CFR: '+signed(s.bidMin)+' a '+signed(s.bidMax)+' c/bu. Flat price: '+usd(s.flatMin)+' a '+usd(s.flatMax)+'/t.',ocean:'Frete marítimo: '+usd(s.seaMin)+' a '+usd(s.seaMax)+'/t.'};
- return Object.keys(regions).map(k=>({key:k,title:regions[k],story:preview?'Prévia administrativa: análise calculada com os dados editados.':r.regional_news?.[k]||'',numbers:lines[k]}));
+ return Object.keys(regions).map(k=>{let story=preview?'Prévia administrativa: análise calculada com os dados editados.':r.regional_news?.[k]||'';if(k==='china'&&prev&&story.includes('diante do flat price mais alto')){const previousFlat=Math.max(...prev.china_offers.map(b=>(prev.cbot_cent_bu+b.basis_cent_bu)*prev.conv_centbu_to_usd_t)),change=s.flatMax-previousFlat;story=story.replace('diante do flat price mais alto',Math.abs(change)<1?'enquanto o flat price de referência permanece praticamente estável':change>0?'diante do flat price mais alto':'apesar do recuo do flat price de referência');}return {key:k,title:regions[k],story,numbers:lines[k]};});
 }
 function feedback(r,report,state,ports,rules){
  const items=[],add=(kind,title,body)=>items.push({kind,title,body}),name=k=>ports.find(p=>p.key===k)?.label||k,b=report.book,a=report.accounting,prior=state.confirmed.exw[report.round];
