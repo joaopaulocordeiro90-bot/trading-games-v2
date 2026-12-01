@@ -450,7 +450,7 @@ function bidDetails(o){
 const shipPhoto='https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Newcastle_-_Bulk_carrier_passing_Nobbys.jpg/960px-Newcastle_-_Bulk_carrier_passing_Nobbys.jpg';
 const shipSource='https://commons.wikimedia.org/wiki/File:Newcastle_-_Bulk_carrier_passing_Nobbys.jpg';
 function shipName(id){return shipNames[(Number(id)-1)%shipNames.length]||'TG Bulk';}
-function shipPinLocation(plan){const xy=portCoords[plan.port];return plan.shipComplete?[xy[0]-.35,xy[1]+.55]:[xy[0]-.10,xy[1]+.19];}
+function shipPinLocation(plan){const xy=portCoords[plan.port];return plan.shipComplete?[xy[0]-.45,xy[1]+1.85]:[xy[0]-.10,xy[1]+.19];}
 function shipPinState(plan,unavailable=false){return plan?plan.shipComplete?'contracted executed':plan.shipped_t?'contracted loading':'contracted':unavailable?'unavailable':'';}
 function shipPinText(plan){const l=TGIntelligence.loading(plan,plan.capacity_t);return l.status+' · '+fmt(l.percent,0)+'%';}
 function shipDetails(o,plan=null){
@@ -462,7 +462,7 @@ function shipDetails(o,plan=null){
  const img=dialog.querySelector('.vessel-photo img');img.onerror=()=>{img.hidden=true;dialog.querySelector('.vessel-fallback').hidden=false;};
 }
 function worldPin(xy,title,icon,label,sub,cls,fn){
- return L.marker(xy,{title,keyboard:true,riseOnHover:true,icon:L.divIcon({className:'tg-world-marker',html:'<div class="world-pin '+cls+'"><div class="world-icon">'+icon+'</div><div class="world-label">'+esc(label)+'<small>'+esc(sub)+'</small></div></div>',iconSize:[112,68],iconAnchor:[56,37]})}).on('click',fn).addTo(pins);
+ return L.marker(xy,{title,keyboard:true,riseOnHover:true,zIndexOffset:cls.includes('contracted')?1200:cls.includes('unavailable')?-300:0,icon:L.divIcon({className:'tg-world-marker',html:'<div class="world-pin '+cls+'"><div class="world-icon">'+icon+'</div><div class="world-label">'+esc(label)+'<small>'+esc(sub)+'</small></div></div>',iconSize:[112,68],iconAnchor:[56,37]})}).on('click',fn).addTo(pins);
 }
 const exchangeIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12L16 4L29 12ZM6 14H26M8 14V25M14 14V25M20 14V25M26 14V25M4 27H28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const vesselIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L27 22L16 28L5 22Z" fill="currentColor"/><path d="M16 7V21M10 22H22" stroke="#34516a" stroke-width="2" fill="none"/></svg>';
