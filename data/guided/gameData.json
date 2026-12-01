@@ -2,12 +2,12 @@
   "scenarios": [
     {
       "id": 1,
-      "name": "Cenário 9 (novo) + Cenário 10 (novo)",
+      "name": "Operação integrada de exportação — 10 rodadas",
       "active": true,
       "rounds": [
         {
           "round": 1,
-          "news": "Indústrias relatam margens apertadas e recomposição de estoques; negociações no físico ficam mais espaçadas.",
+          "news": "Mercado inicia com Chicago a 1.018 c/bu, dólar a R$ 6,20 e fretes marítimos entre US$ 32,30 e US$ 36,80/t. Os preços no interior apresentam dispersão entre corredores.",
           "usd": 6.2,
           "cbot_cent_bu": 1018,
           "conv_centbu_to_usd_t": 0.367454,
@@ -25,7 +25,6 @@
               "label": "Querência MT - Produtor André",
               "price_brl_saca": 100,
               "volume_t": 2000,
-              "freight_inland_usd_t": 77,
               "inland_by_corridor": {
                 "barcarena": 73,
                 "itaqui": 82,
@@ -36,62 +35,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 1010,
-              "map_y": 350,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
-              "label": "Sapezal MT - Produtor Rodolfo",
+              "label": "Balsas MA - Produtor Rodolfo",
               "price_brl_saca": 98,
               "volume_t": 8000,
-              "freight_inland_usd_t": 79,
               "inland_by_corridor": {
                 "barcarena": 60,
                 "itaqui": 27,
                 "santos": 89,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1215,
-              "map_y": 250,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
               "label": "Rio Verde GO - Produtor Leonardo",
               "price_brl_saca": 112,
               "volume_t": 18000,
-              "freight_inland_usd_t": 57,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 44,
                 "paranagua": 50,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1170,
-              "map_y": 470,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
-              "label": "Balsas MA - Produtor Guilherme",
+              "label": "Rio Brilhante MS - Produtor Guilherme",
               "price_brl_saca": 121,
               "volume_t": 12000,
-              "freight_inland_usd_t": 52,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 54,
                 "paranagua": 46,
                 "riogrande": 57
@@ -99,20 +95,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1050,
-              "map_y": 575,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
               "label": "Londrina PR - Produtor Marcio",
               "price_brl_saca": 116,
               "volume_t": 6000,
-              "freight_inland_usd_t": 60,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 32,
                 "paranagua": 25,
                 "riogrande": 48
@@ -120,10 +115,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1155,
-              "map_y": 665,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -131,59 +126,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 36.8,
-              "demurrage_usd_round": 8960
+              "demurrage_usd_round": 8960,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 36.2,
-              "demurrage_usd_round": 9140
+              "demurrage_usd_round": 9140,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 34.6,
-              "demurrage_usd_round": 9620
+              "demurrage_usd_round": 9620,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 32.3,
-              "demurrage_usd_round": 10310
+              "demurrage_usd_round": 10310,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 32.5,
-              "demurrage_usd_round": 10250
+              "demurrage_usd_round": 10250,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 155
+              "basis_cent_bu": 155,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 160
+              "basis_cent_bu": 160,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 150
+              "basis_cent_bu": 150,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 145
+              "basis_cent_bu": 145,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Abertura da operação",
+          "decision_prompt": "Compare o custo FOB de cada origem; preço da saca isolado não determina competitividade."
         },
         {
           "round": 2,
-          "news": "Movimentos técnicos ganham força após variação forte do dólar; participantes ajustam hedge e travas.",
+          "news": "Chicago sobe 49 c/bu e o dólar recua para R$ 5,96. Os BIDs CFR avançam para +244 a +288 c/bu, enquanto o frete marítimo cede.",
           "usd": 5.96,
           "cbot_cent_bu": 1067,
           "conv_centbu_to_usd_t": 0.367454,
@@ -201,7 +239,6 @@
               "label": "Querência MT - Produtor André",
               "price_brl_saca": 104,
               "volume_t": 24000,
-              "freight_inland_usd_t": 80,
               "inland_by_corridor": {
                 "barcarena": 76,
                 "itaqui": 86,
@@ -212,62 +249,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 960,
-              "map_y": 330,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
               "label": "Balsas MA - Produtor Flavio",
               "price_brl_saca": 118,
               "volume_t": 2000,
-              "freight_inland_usd_t": 55,
               "inland_by_corridor": {
                 "barcarena": 62,
                 "itaqui": 29,
                 "santos": 92,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1260,
-              "map_y": 285,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
               "label": "Rio Verde GO - Produtor Leonardo",
               "price_brl_saca": 115,
               "volume_t": 6000,
-              "freight_inland_usd_t": 50,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 45,
                 "paranagua": 52,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1210,
-              "map_y": 505,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
               "label": "Rio Brilhante MS - Produtora Ana Paula",
               "price_brl_saca": 110,
               "volume_t": 12000,
-              "freight_inland_usd_t": 46,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 56,
                 "paranagua": 48,
                 "riogrande": 60
@@ -275,20 +309,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1025,
-              "map_y": 610,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
               "label": "Londrina PR - Produtor Marcio",
               "price_brl_saca": 118,
               "volume_t": 18000,
-              "freight_inland_usd_t": 55,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 34,
                 "paranagua": 26,
                 "riogrande": 49
@@ -296,10 +329,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1195,
-              "map_y": 700,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -307,59 +340,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 29.2,
-              "demurrage_usd_round": 11240
+              "demurrage_usd_round": 11240,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 33.6,
-              "demurrage_usd_round": 9920
+              "demurrage_usd_round": 9920,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 31.1,
-              "demurrage_usd_round": 10670
+              "demurrage_usd_round": 10670,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 29.9,
-              "demurrage_usd_round": 11030
+              "demurrage_usd_round": 11030,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 33.2,
-              "demurrage_usd_round": 10040
+              "demurrage_usd_round": 10040,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 244
+              "basis_cent_bu": 244,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 247
+              "basis_cent_bu": 247,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 272
+              "basis_cent_bu": 272,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 288
+              "basis_cent_bu": 288,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Prêmios CFR avançam",
+          "decision_prompt": "Avalie o efeito combinado de câmbio, Chicago, prêmio e frete antes de vender."
         },
         {
           "round": 3,
-          "news": "Clima favorável em parte do cinturão agrícola contrasta com preocupações regionais; mercado segue sensível a headlines.",
+          "news": "Chicago recua 73 c/bu, o dólar volta a R$ 6,24 e a menor indicação marítima sobe de US$ 29,20 para US$ 40,60/t. Surgem ofertas maiores de soja.",
           "usd": 6.24,
           "cbot_cent_bu": 994,
           "conv_centbu_to_usd_t": 0.367454,
@@ -374,10 +450,9 @@
           "offers_exw": [
             {
               "id": 1,
-              "label": "Rondonópolis MT- Produtor Felipe",
+              "label": "Querência MT - Produtor Felipe",
               "price_brl_saca": 99,
               "volume_t": 12000,
-              "freight_inland_usd_t": 80,
               "inland_by_corridor": {
                 "barcarena": 72,
                 "itaqui": 82,
@@ -388,62 +463,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 1045,
-              "map_y": 385,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
-              "label": "Pedro Afonso TO - Produtor Rildo",
+              "label": "Balsas MA - Produtor Rildo",
               "price_brl_saca": 112,
               "volume_t": 6000,
-              "freight_inland_usd_t": 61,
               "inland_by_corridor": {
                 "barcarena": 59,
                 "itaqui": 27,
                 "santos": 88,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1175,
-              "map_y": 225,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
-              "label": "Quirinópolis GO - Produtor Sergio",
+              "label": "Rio Verde GO - Produtor Sergio",
               "price_brl_saca": 108,
               "volume_t": 18000,
-              "freight_inland_usd_t": 59,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 43,
                 "paranagua": 50,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1130,
-              "map_y": 520,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
-              "label": "Ponta Grossa PR - Produtora Geovana",
+              "label": "Rio Brilhante MS - Produtora Geovana",
               "price_brl_saca": 116,
               "volume_t": 48000,
-              "freight_inland_usd_t": 53,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 54,
                 "paranagua": 46,
                 "riogrande": 57
@@ -451,20 +523,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1085,
-              "map_y": 635,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
-              "label": "Snt. Araguaia PA - Produtor Paulo",
+              "label": "Londrina PR - Produtor Paulo",
               "price_brl_saca": 103,
               "volume_t": 2000,
-              "freight_inland_usd_t": 58,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 10000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 32,
                 "paranagua": 25,
                 "riogrande": 47
@@ -472,10 +543,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1235,
-              "map_y": 675,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -483,59 +554,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 41.5,
-              "demurrage_usd_round": 7550
+              "demurrage_usd_round": 7550,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 42.5,
-              "demurrage_usd_round": 7250
+              "demurrage_usd_round": 7250,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 40.6,
-              "demurrage_usd_round": 7820
+              "demurrage_usd_round": 7820,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 46.3,
-              "demurrage_usd_round": 6110
+              "demurrage_usd_round": 6110,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 44.7,
-              "demurrage_usd_round": 6590
+              "demurrage_usd_round": 6590,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 200
+              "basis_cent_bu": 200,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 229
+              "basis_cent_bu": 229,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 240
+              "basis_cent_bu": 240,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 248
+              "basis_cent_bu": 248,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Correção em Chicago e fretes mais caros",
+          "decision_prompt": "Compare a melhora potencial do custo de origem com o encarecimento do transporte marítimo."
         },
         {
           "round": 4,
-          "news": "Chuvas irregulares no Centro-Oeste reacendem discussões sobre ritmo de comercialização e prêmios no físico.",
+          "news": "Chicago cede para 982 c/bu. Há oferta de 48 mil toneladas em Querência, e o menor frete marítimo avança a US$ 41,50/t.",
           "usd": 6.23,
           "cbot_cent_bu": 982,
           "conv_centbu_to_usd_t": 0.367454,
@@ -553,7 +667,6 @@
               "label": "Querência MT - Produtor André",
               "price_brl_saca": 100,
               "volume_t": 48000,
-              "freight_inland_usd_t": 72,
               "inland_by_corridor": {
                 "barcarena": 72,
                 "itaqui": 82,
@@ -564,62 +677,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 985,
-              "map_y": 370,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
               "label": "Balsas MA - Produtor Flavio",
               "price_brl_saca": 110,
               "volume_t": 2000,
-              "freight_inland_usd_t": 55,
               "inland_by_corridor": {
                 "barcarena": 59,
                 "itaqui": 27,
                 "santos": 88,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1285,
-              "map_y": 245,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
               "label": "Rio Verde GO - Produtor Leonardo",
               "price_brl_saca": 115,
               "volume_t": 18000,
-              "freight_inland_usd_t": 61,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 43,
                 "paranagua": 50,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1185,
-              "map_y": 445,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
               "label": "Rio Brilhante MS - Produtora Ana Paula",
               "price_brl_saca": 114,
               "volume_t": 24000,
-              "freight_inland_usd_t": 57,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 54,
                 "paranagua": 46,
                 "riogrande": 57
@@ -627,20 +737,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1005,
-              "map_y": 575,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
               "label": "Londrina PR - Produtor Marcio",
               "price_brl_saca": 117,
               "volume_t": 12000,
-              "freight_inland_usd_t": 52,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 10000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 32,
                 "paranagua": 25,
                 "riogrande": 47
@@ -648,10 +757,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1135,
-              "map_y": 715,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -659,59 +768,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 41.5,
-              "demurrage_usd_round": 7550
+              "demurrage_usd_round": 7550,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 45.9,
-              "demurrage_usd_round": 6230
+              "demurrage_usd_round": 6230,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 43.2,
-              "demurrage_usd_round": 7040
+              "demurrage_usd_round": 7040,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 45,
-              "demurrage_usd_round": 6500
+              "demurrage_usd_round": 6500,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 43.5,
-              "demurrage_usd_round": 6950
+              "demurrage_usd_round": 6950,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 203
+              "basis_cent_bu": 203,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 209
+              "basis_cent_bu": 209,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 243
+              "basis_cent_bu": 243,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 253
+              "basis_cent_bu": 253,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Disponibilidade de soja e pressão logística",
+          "decision_prompt": "Verifique concentração por corredor e o risco de contratar mais capacidade do que consegue abastecer."
         },
         {
           "round": 5,
-          "news": "Relatórios de embarques e line-up indicam disputa por capacidade logística e maior seletividade nos negócios.",
+          "news": "Chicago recupera 24 c/bu, o dólar recua a R$ 6,08 e os BIDs CFR atingem +241 a +272 c/bu. O marítimo continua acima de US$ 41/t.",
           "usd": 6.08,
           "cbot_cent_bu": 1006,
           "conv_centbu_to_usd_t": 0.367454,
@@ -726,10 +878,9 @@
           "offers_exw": [
             {
               "id": 1,
-              "label": "PMV do Leste MT- Produtor Silvio",
+              "label": "Querência MT - Produtor Silvio",
               "price_brl_saca": 109,
               "volume_t": 6000,
-              "freight_inland_usd_t": 80,
               "inland_by_corridor": {
                 "barcarena": 74,
                 "itaqui": 84,
@@ -740,62 +891,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 1065,
-              "map_y": 340,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
-              "label": "Chapadão do Céu GO - Produtor Sebartiao",
+              "label": "Balsas MA - Produtor Sebartiao",
               "price_brl_saca": 118,
               "volume_t": 36000,
-              "freight_inland_usd_t": 70,
               "inland_by_corridor": {
                 "barcarena": 61,
                 "itaqui": 28,
                 "santos": 90,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1225,
-              "map_y": 295,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
-              "label": "Cristalina GO - Produtor Pedro",
+              "label": "Rio Verde GO - Produtor Pedro",
               "price_brl_saca": 116,
               "volume_t": 2000,
-              "freight_inland_usd_t": 58,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 44,
                 "paranagua": 51,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1240,
-              "map_y": 485,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
-              "label": "Campo Grande MS - Produtor Hugo",
+              "label": "Rio Brilhante MS - Produtor Hugo",
               "price_brl_saca": 113,
               "volume_t": 12000,
-              "freight_inland_usd_t": 54,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 55,
                 "paranagua": 47,
                 "riogrande": 58
@@ -803,20 +951,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1075,
-              "map_y": 560,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
-              "label": "Capão Bonito SP - Produtora Eliabe",
+              "label": "Londrina PR - Produtora Eliabe",
               "price_brl_saca": 118,
               "volume_t": 18000,
-              "freight_inland_usd_t": 55,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 33,
                 "paranagua": 25,
                 "riogrande": 49
@@ -824,10 +971,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1165,
-              "map_y": 640,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -835,59 +982,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 43.9,
-              "demurrage_usd_round": 6830
+              "demurrage_usd_round": 6830,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 43,
-              "demurrage_usd_round": 7100
+              "demurrage_usd_round": 7100,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 42.6,
-              "demurrage_usd_round": 7220
+              "demurrage_usd_round": 7220,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 46,
-              "demurrage_usd_round": 6200
+              "demurrage_usd_round": 6200,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 41.8,
-              "demurrage_usd_round": 7460
+              "demurrage_usd_round": 7460,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 241
+              "basis_cent_bu": 241,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 241
+              "basis_cent_bu": 241,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 259
+              "basis_cent_bu": 259,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 272
+              "basis_cent_bu": 272,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Prêmios firmes e câmbio mais baixo",
+          "decision_prompt": "Reavalie as margens e a necessidade de completar os contratos já vinculados."
         },
         {
           "round": 6,
-          "news": "Indústrias relatam margens apertadas e recomposição de estoques; negociações no físico ficam mais espaçadas.",
+          "news": "O dólar cai de R$ 6,08 para R$ 5,45, Chicago avança 54 c/bu e os preços em reais recuam nas cinco origens. Os BIDs CFR enfraquecem e o frete permanece elevado.",
           "usd": 5.45,
           "cbot_cent_bu": 1060,
           "conv_centbu_to_usd_t": 0.367454,
@@ -905,7 +1095,6 @@
               "label": "Querência MT - Produtor André",
               "price_brl_saca": 99.2,
               "volume_t": 24000,
-              "freight_inland_usd_t": 75,
               "inland_by_corridor": {
                 "barcarena": 83,
                 "itaqui": 94,
@@ -916,62 +1105,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 1010,
-              "map_y": 350,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
               "label": "Balsas MA - Produtor Flavio",
               "price_brl_saca": 108.8,
               "volume_t": 12000,
-              "freight_inland_usd_t": 55,
               "inland_by_corridor": {
                 "barcarena": 68,
                 "itaqui": 31,
                 "santos": 101,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1215,
-              "map_y": 250,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
               "label": "Rio Verde GO - Produtor Leonardo",
               "price_brl_saca": 109.4,
               "volume_t": 18000,
-              "freight_inland_usd_t": 64,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 50,
                 "paranagua": 57,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1170,
-              "map_y": 470,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
               "label": "Rio Brilhante MS - Produtora Ana Paula",
               "price_brl_saca": 109.2,
               "volume_t": 6000,
-              "freight_inland_usd_t": 56,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 61,
                 "paranagua": 52,
                 "riogrande": 65
@@ -979,20 +1165,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1050,
-              "map_y": 575,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
               "label": "Londrina PR - Produtor Marcio",
               "price_brl_saca": 111.4,
               "volume_t": 36000,
-              "freight_inland_usd_t": 59,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 37,
                 "paranagua": 28,
                 "riogrande": 54
@@ -1000,10 +1185,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1155,
-              "map_y": 665,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -1011,59 +1196,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 43.8,
-              "demurrage_usd_round": 6860
+              "demurrage_usd_round": 6860,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 44.8,
-              "demurrage_usd_round": 6560
+              "demurrage_usd_round": 6560,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 42.7,
-              "demurrage_usd_round": 7190
+              "demurrage_usd_round": 7190,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 42.9,
-              "demurrage_usd_round": 7130
+              "demurrage_usd_round": 7130,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 48.8,
-              "demurrage_usd_round": 5360
+              "demurrage_usd_round": 5360,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 190
+              "basis_cent_bu": 190,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 206
+              "basis_cent_bu": 206,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 213
+              "basis_cent_bu": 213,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 236
+              "basis_cent_bu": 236,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Forte apreciação do real",
+          "decision_prompt": "Calcule se a queda em R$/sc compensa a apreciação cambial no custo em dólares."
         },
         {
           "round": 7,
-          "news": "Atenção do mercado se volta para política de biocombustíveis e demanda por farelo, com ajustes no crush margin.",
+          "news": "Chicago avança 80 c/bu, para 1.140 c/bu, com dólar praticamente estável. O marítimo recua para US$ 34,10 a US$ 37,60/t.",
           "usd": 5.46,
           "cbot_cent_bu": 1140,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1081,7 +1309,6 @@
               "label": "Querência MT - Produtor André",
               "price_brl_saca": 101.8,
               "volume_t": 2000,
-              "freight_inland_usd_t": 76,
               "inland_by_corridor": {
                 "barcarena": 83,
                 "itaqui": 94,
@@ -1092,62 +1319,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 1010,
-              "map_y": 350,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
               "label": "Balsas MA - Produtor Flavio",
               "price_brl_saca": 109.9,
               "volume_t": 12000,
-              "freight_inland_usd_t": 55,
               "inland_by_corridor": {
                 "barcarena": 68,
                 "itaqui": 31,
                 "santos": 101,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1215,
-              "map_y": 250,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
               "label": "Rio Verde GO - Produtor Leonardo",
               "price_brl_saca": 104.5,
               "volume_t": 24000,
-              "freight_inland_usd_t": 56,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 50,
                 "paranagua": 57,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1170,
-              "map_y": 470,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
               "label": "Rio Brilhante MS - Produtora Ana Paula",
               "price_brl_saca": 118.1,
               "volume_t": 48000,
-              "freight_inland_usd_t": 50,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 61,
                 "paranagua": 52,
                 "riogrande": 65
@@ -1155,20 +1379,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1050,
-              "map_y": 575,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
               "label": "Londrina PR - Produtor Marcio",
               "price_brl_saca": 111.2,
               "volume_t": 18000,
-              "freight_inland_usd_t": 46,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 37,
                 "paranagua": 28,
                 "riogrande": 54
@@ -1176,10 +1399,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1155,
-              "map_y": 665,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -1187,59 +1410,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 36.3,
-              "demurrage_usd_round": 9110
+              "demurrage_usd_round": 9110,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 34.5,
-              "demurrage_usd_round": 9650
+              "demurrage_usd_round": 9650,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 37.6,
-              "demurrage_usd_round": 8720
+              "demurrage_usd_round": 8720,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 34.9,
-              "demurrage_usd_round": 9530
+              "demurrage_usd_round": 9530,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 34.1,
-              "demurrage_usd_round": 9770
+              "demurrage_usd_round": 9770,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 221
+              "basis_cent_bu": 221,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 223
+              "basis_cent_bu": 223,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 248
+              "basis_cent_bu": 248,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 273
+              "basis_cent_bu": 273,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Chicago em alta e fretes recuam",
+          "decision_prompt": "Avalie o basis de origem e a exposição de preços separadamente; não confunda alta de Chicago com ganho de margem."
         },
         {
           "round": 8,
-          "news": "Relatórios de embarques e line-up indicam disputa por capacidade logística e maior seletividade nos negócios.",
+          "news": "Chicago recua 69 c/bu, o dólar sobe a R$ 5,80 e o marítimo volta a subir. Os BIDs CFR perdem força em relação à rodada anterior.",
           "usd": 5.8,
           "cbot_cent_bu": 1071,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1257,7 +1523,6 @@
               "label": "Querência MT - Produtor André",
               "price_brl_saca": 103.4,
               "volume_t": 48000,
-              "freight_inland_usd_t": 79,
               "inland_by_corridor": {
                 "barcarena": 78,
                 "itaqui": 88,
@@ -1268,62 +1533,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 1010,
-              "map_y": 350,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
               "label": "Balsas MA - Produtor Flavio",
               "price_brl_saca": 105.6,
               "volume_t": 12000,
-              "freight_inland_usd_t": 59,
               "inland_by_corridor": {
                 "barcarena": 64,
                 "itaqui": 29,
                 "santos": 95,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1215,
-              "map_y": 250,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
               "label": "Rio Verde GO - Produtor Leonardo",
               "price_brl_saca": 110.3,
               "volume_t": 18000,
-              "freight_inland_usd_t": 59,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 47,
                 "paranagua": 53,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1170,
-              "map_y": 470,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
               "label": "Rio Brilhante MS - Produtora Ana Paula",
               "price_brl_saca": 117.9,
               "volume_t": 36000,
-              "freight_inland_usd_t": 59,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 58,
                 "paranagua": 63,
                 "riogrande": 61
@@ -1331,20 +1593,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1050,
-              "map_y": 575,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
               "label": "Londrina PR - Produtor Marcio",
               "price_brl_saca": 119,
               "volume_t": 6000,
-              "freight_inland_usd_t": 59,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 34,
                 "paranagua": 27,
                 "riogrande": 51
@@ -1352,10 +1613,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1155,
-              "map_y": 665,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -1363,59 +1624,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 38.8,
-              "demurrage_usd_round": 8360
+              "demurrage_usd_round": 8360,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 40.8,
-              "demurrage_usd_round": 7760
+              "demurrage_usd_round": 7760,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 40,
-              "demurrage_usd_round": 8000
+              "demurrage_usd_round": 8000,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 39.4,
-              "demurrage_usd_round": 8180
+              "demurrage_usd_round": 8180,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 42.2,
-              "demurrage_usd_round": 7340
+              "demurrage_usd_round": 7340,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 210
+              "basis_cent_bu": 210,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 218
+              "basis_cent_bu": 218,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 246
+              "basis_cent_bu": 246,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 263
+              "basis_cent_bu": 263,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Correção de futuros e frete em recuperação",
+          "decision_prompt": "Reveja o saldo de soja por porto e o prazo dos navios antes de assumir compromissos adicionais."
         },
         {
           "round": 9,
-          "news": "Clima favorável em parte do cinturão agrícola contrasta com preocupações regionais; mercado segue sensível a headlines.",
+          "news": "A menor indicação marítima cai para US$ 27,10/t. Chicago fica praticamente estável, mas o dólar recua a R$ 5,46 e os prêmios CFR variam entre +201 e +260 c/bu.",
           "usd": 5.46,
           "cbot_cent_bu": 1073,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1433,7 +1737,6 @@
               "label": "Querência MT - Produtor André",
               "price_brl_saca": 102.5,
               "volume_t": 36000,
-              "freight_inland_usd_t": 71,
               "inland_by_corridor": {
                 "barcarena": 83,
                 "itaqui": 94,
@@ -1444,62 +1747,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 1010,
-              "map_y": 350,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
               "label": "Balsas MA - Produtor Flavio",
               "price_brl_saca": 104.8,
               "volume_t": 18000,
-              "freight_inland_usd_t": 58,
               "inland_by_corridor": {
                 "barcarena": 68,
                 "itaqui": 31,
                 "santos": 101,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1215,
-              "map_y": 250,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
               "label": "Rio Verde GO - Produtor Leonardo",
               "price_brl_saca": 116.1,
               "volume_t": 2000,
-              "freight_inland_usd_t": 62,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 50,
                 "paranagua": 57,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1170,
-              "map_y": 470,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
               "label": "Rio Brilhante MS - Produtora Ana Paula",
               "price_brl_saca": 108.5,
               "volume_t": 48000,
-              "freight_inland_usd_t": 49,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 61,
                 "paranagua": 52,
                 "riogrande": 65
@@ -1507,20 +1807,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1050,
-              "map_y": 575,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
               "label": "Londrina PR - Produtor Marcio",
               "price_brl_saca": 114.8,
               "volume_t": 12000,
-              "freight_inland_usd_t": 58,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 37,
                 "paranagua": 28,
                 "riogrande": 54
@@ -1528,10 +1827,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1155,
-              "map_y": 665,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -1539,59 +1838,102 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 27.1,
-              "demurrage_usd_round": 11870
+              "demurrage_usd_round": 11870,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 28.7,
-              "demurrage_usd_round": 11390
+              "demurrage_usd_round": 11390,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 30.1,
-              "demurrage_usd_round": 10970
+              "demurrage_usd_round": 10970,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 32.7,
-              "demurrage_usd_round": 10190
+              "demurrage_usd_round": 10190,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 33.3,
-              "demurrage_usd_round": 10010
+              "demurrage_usd_round": 10010,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 201
+              "basis_cent_bu": 201,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 223
+              "basis_cent_bu": 223,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 236
+              "basis_cent_bu": 236,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 260
+              "basis_cent_bu": 260,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Alívio no marítimo",
+          "decision_prompt": "Compare o benefício do frete mais barato com o custo cambial e o lastro disponível."
         },
         {
           "round": 10,
-          "news": "Relatórios de embarques e line-up indicam disputa por capacidade logística e maior seletividade nos negócios.",
+          "news": "Chicago encerra a 1.089 c/bu, dólar a R$ 5,60 e o marítimo volta a subir. Há novas ofertas de soja, mas esta é a última rodada para completar as operações.",
           "usd": 5.6,
           "cbot_cent_bu": 1089,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1609,7 +1951,6 @@
               "label": "Querência MT - Produtor André",
               "price_brl_saca": 98.7,
               "volume_t": 6000,
-              "freight_inland_usd_t": 77,
               "inland_by_corridor": {
                 "barcarena": 80,
                 "itaqui": 91,
@@ -1620,62 +1961,59 @@
               "city": "Querência",
               "uf": "MT",
               "map_label": "Querência MT",
-              "map_x": 1010,
-              "map_y": 350,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -12.6093,
+                -52.1828
+              ]
             },
             {
               "id": 2,
               "label": "Balsas MA - Produtor Flavio",
               "price_brl_saca": 107.8,
               "volume_t": 18000,
-              "freight_inland_usd_t": 68,
               "inland_by_corridor": {
                 "barcarena": 66,
                 "itaqui": 30,
                 "santos": 98,
-                "paranagua": 100000,
-                "riogrande": 100000
+                "paranagua": null,
+                "riogrande": null
               },
               "city": "Balsas",
               "uf": "MA",
               "map_label": "Balsas MA",
-              "map_x": 1215,
-              "map_y": 250,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -7.5325,
+                -46.0356
+              ]
             },
             {
               "id": 3,
               "label": "Rio Verde GO - Produtor Leonardo",
               "price_brl_saca": 115.3,
               "volume_t": 48000,
-              "freight_inland_usd_t": 56,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 48,
                 "paranagua": 55,
-                "riogrande": 100000
+                "riogrande": null
               },
               "city": "Rio Verde",
               "uf": "GO",
               "map_label": "Rio Verde GO",
-              "map_x": 1170,
-              "map_y": 470,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -17.7923,
+                -50.9192
+              ]
             },
             {
               "id": 4,
               "label": "Rio Brilhante MS - Produtora Ana Paula",
               "price_brl_saca": 115.3,
               "volume_t": 2000,
-              "freight_inland_usd_t": 55,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 60,
                 "paranagua": 51,
                 "riogrande": 53
@@ -1683,20 +2021,19 @@
               "city": "Rio Brilhante",
               "uf": "MS",
               "map_label": "Rio Brilhante MS",
-              "map_x": 1050,
-              "map_y": 575,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -21.8019,
+                -54.5461
+              ]
             },
             {
               "id": 5,
               "label": "Londrina PR - Produtor Marcio",
               "price_brl_saca": 104.1,
               "volume_t": 36000,
-              "freight_inland_usd_t": 60,
               "inland_by_corridor": {
-                "barcarena": 100000,
-                "itaqui": 100000,
+                "barcarena": null,
+                "itaqui": null,
                 "santos": 36,
                 "paranagua": 28,
                 "riogrande": 53
@@ -1704,10 +2041,10 @@
               "city": "Londrina",
               "uf": "PR",
               "map_label": "Londrina PR",
-              "map_x": 1155,
-              "map_y": 665,
-              "map_w": 110,
-              "map_h": 96
+              "coordinates": [
+                -23.3045,
+                -51.1696
+              ]
             }
           ],
           "ocean_freight": [
@@ -1715,63 +2052,105 @@
               "id": 1,
               "label": "FRETE 1",
               "usd_t": 40.2,
-              "demurrage_usd_round": 7940
+              "demurrage_usd_round": 7940,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "FRETE 2",
               "usd_t": 35.4,
-              "demurrage_usd_round": 9380
+              "demurrage_usd_round": 9380,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "barcarena",
+                "itaqui"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "FRETE 3",
               "usd_t": 35.1,
-              "demurrage_usd_round": 9470
+              "demurrage_usd_round": 9470,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "FRETE 4",
               "usd_t": 38.8,
-              "demurrage_usd_round": 8360
+              "demurrage_usd_round": 8360,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             },
             {
               "id": 5,
               "label": "FRETE 5",
               "usd_t": 39.3,
-              "demurrage_usd_round": 8210
+              "demurrage_usd_round": 8210,
+              "capacity_t": 60000,
+              "allowed_ports": [
+                "santos",
+                "paranagua",
+                "riogrande"
+              ],
+              "destination": "N. China"
             }
           ],
           "china_offers": [
             {
               "id": 1,
               "label": "CHINA 1",
-              "basis_cent_bu": 176
+              "basis_cent_bu": 176,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 2,
               "label": "CHINA 2",
-              "basis_cent_bu": 211
+              "basis_cent_bu": 211,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 3,
               "label": "CHINA 3",
-              "basis_cent_bu": 221
+              "basis_cent_bu": 221,
+              "volume_t": 60000,
+              "destination": "N. China"
             },
             {
               "id": 4,
               "label": "CHINA 4",
-              "basis_cent_bu": 251
+              "basis_cent_bu": 251,
+              "volume_t": 60000,
+              "destination": "N. China"
             }
-          ]
+          ],
+          "headline": "Fechamento do cenário",
+          "decision_prompt": "Priorize a conclusão dos compromissos e avalie os custos de cancelamento e a posição residual."
         }
       ]
     }
   ],
   "rules": {
     "ship_sizes_t": [
-      60000,
-      120000
+      60000
     ],
     "rounds": 10,
     "time_per_round_s": 600,
@@ -1781,10 +2160,21 @@
     },
     "penalties": {
       "sale_cancel_no_full_ship_usd": 5000000,
-      "unused_ocean_freight_penalty_usd": 1500000,
-      "single_ship_overbuy_usd_per_t": 500
+      "unused_ocean_freight_penalty_usd": 1500000
     },
-    "time_control_enabled": true
+    "time_control_enabled": true,
+    "fobbing_usd_t": 11,
+    "max_freights_per_port": 1,
+    "max_contracts_per_category_per_round": 1,
+    "accounting": {
+      "model": "port_fifo_v2",
+      "demurrage": "on_entry_after_target_if_prior_round_incomplete",
+      "final_inventory": "mark_at_current_fob_basis_and_chicago",
+      "cancelled_sale": "full_contract_penalty",
+      "unused_freight": "full_committed_freight_plus_penalty",
+      "confirmed_contracts": "immutable",
+      "shipment": "end_of_round"
+    }
   },
   "corridorList": [
     {
@@ -1807,5 +2197,14 @@
       "key": "riogrande",
       "label": "Rio Grande"
     }
-  ]
+  ],
+  "metadata": {
+    "version": "guided-commercial-v2.1",
+    "nature": "Cenário simulado, não cotação de mercado",
+    "source_blob": "8bfde7e02880e6bff0b801aa54df28cdf7abb079",
+    "geography": "Cidade e UF estruturadas mantidas como referência dos corredores; nomes comerciais conflitantes corrigidos. Coordenadas aproximadas do centro urbano.",
+    "freight": "Valores simulados originais preservados quando viáveis. 100000 e 10000 convertidos para null como rota indisponível. Sem validação externa de distâncias ou tarifários.",
+    "news": "Narrativa reescrita a partir das variações da própria base. Sem fatos externos inventados.",
+    "volume": "Capacidade fixa de 60000 t; até um navio por porto. Lotes integrais por oferta; estoque excedente marcado separadamente, sem multa de navio único."
+  }
 }
