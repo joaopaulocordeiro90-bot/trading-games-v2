@@ -81,3 +81,23 @@ body.campaign-desk .top-actions{flex-wrap:nowrap;gap:6px}
 .contract-actions:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 7px}.contract-actions button{font-size:12px}.mobile-market{display:none}
 @media(max-width:760px){.guided-drawer{top:auto}.floating-news{top:var(--guided-top,121px)}.mobile-market{display:block}.contract-actions button{font-size:11px;padding:6px 4px}.guided-map-desk .leaflet-control-attribution{max-width:95vw;white-space:normal}}
 @media(max-width:380px){body.campaign-desk .brand{font-size:10px;gap:5px}body.campaign-desk #map-style{max-width:66px}#guided-rounds .round-chip{width:21px}.guided-drawer{height:49dvh}}
+
+/* V2.5: quotations in the same top-right slot as Campaign; map contexts. */
+.guided-market{display:none}
+body.campaign-desk .guided-market{display:flex;flex-direction:column;align-items:flex-end;min-width:106px;font-size:11px;color:var(--muted);line-height:1.45;white-space:nowrap}
+.guided-market strong{font-size:12px;color:var(--ink);font-weight:800}
+.floating-book .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.global-map-nav{position:absolute;top:var(--guided-top,98px);left:18px;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:5px;border-radius:8px;box-shadow:0 6px 18px #173b2b18}
+.global-map-nav button{font-size:11px;padding:7px 10px;white-space:nowrap}
+.global-map-nav button[aria-pressed=true]{background:#135f4b;border-color:#135f4b;color:white}
+.floating-news{top:calc(var(--guided-top,98px) + 49px)}
+.world-pin{display:flex;flex-direction:column;align-items:center;width:112px;cursor:pointer}
+.world-icon{width:37px;height:37px;background:#253e59;color:white;display:grid;place-items:center;border:2px solid white;border-radius:10px;box-shadow:0 3px 12px #173b2b55}
+.world-icon svg{width:26px;height:26px}
+.world-pin.bid .world-icon{background:#a64a3c}.world-pin.vessel .world-icon{background:#23718a}.world-pin.contracted .world-icon{background:#135f4b}.world-pin.unavailable{opacity:.6}
+.world-label{background:white;color:#233b35;border:1px solid #dce9e0;border-radius:5px;padding:3px 7px;font-size:10px;font-weight:800;text-align:center;white-space:nowrap;box-shadow:0 2px 6px #173b2b25;margin-top:3px}
+.world-label small{display:block;font-size:10px;color:#526b65}
+.vessel-sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.vessel-photo{margin:0}.vessel-photo img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:7px;background:var(--map)}.vessel-photo figcaption{font-size:10px;color:var(--muted);line-height:1.4;margin-top:6px}.vessel-fallback svg{width:100%;background:var(--map);border-radius:8px}
+@media(max-width:1150px){body.campaign-desk .guided-market{min-width:100px}}
+@media(max-width:760px){body.campaign-desk .top-actions{flex-wrap:wrap;justify-content:flex-end}body.campaign-desk .guided-market{font-size:9px;min-width:80px;line-height:1.3}.guided-market strong{font-size:10px}.global-map-nav{left:8px;right:8px;top:var(--guided-top,121px);justify-content:space-between}.global-map-nav button{padding:5px 6px;font-size:10px;flex:1}.floating-news{top:calc(var(--guided-top,121px) + 39px);max-height:50px}.vessel-sheet{grid-template-columns:1fr}.vessel-photo img{max-height:180px}.world-icon{width:30px;height:30px}.world-icon svg{width:22px;height:22px}}

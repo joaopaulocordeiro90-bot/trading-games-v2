@@ -22,7 +22,12 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
  const geom=await page.evaluate(()=>{const m=document.querySelector('#map').getBoundingClientRect(),d=document.querySelector('.guided-drawer').getBoundingClientRect();return {w:m.width,h:m.height,vw:innerWidth,vh:innerHeight,dRight:d.right,dBottom:d.bottom,scroll:document.documentElement.scrollHeight};});
  assert.ok(geom.w>=geom.vw-1&&geom.h>=geom.vh-1);assert.ok(geom.dRight<=geom.vw&&geom.dBottom<=geom.vh&&geom.scroll<=geom.vh+1);
  assert.equal(await page.locator('.campaign-money-icon').count(),5);assert.equal(await page.locator('.campaign-port').count(),5);
+ assert.match(await page.locator('#guided-market').innerText(),/1.018,00 c\/bu/);
  await page.screenshot({path:'guided-desk-desktop.png',fullPage:true});
+ await page.getByRole('button',{name:'CBOT',exact:true}).click();assert.equal(await page.locator('.world-pin.exchange').count(),1);await page.locator('.world-pin.exchange').click();assert.match(await page.locator('#dialog').innerText(),/Chicago/);await page.getByRole('button',{name:'Fechar',exact:true}).click();
+ await page.getByRole('button',{name:'China CFR',exact:true}).click();assert.equal(await page.locator('.world-pin.bid').count(),4);await page.locator('.world-pin.bid').first().click();assert.match(await page.locator('#dialog').innerText(),/60.000 t/);await page.getByRole('button',{name:'Selecionar BID',exact:true}).click();assert.equal(await page.locator('[data-tab="china"][aria-selected="true"]').count(),1);
+ await page.getByRole('button',{name:'Marítimo',exact:true}).click();assert.equal(await page.locator('.world-pin.vessel').count(),5);await page.locator('.world-pin.vessel').first().click();assert.match(await page.locator('#dialog').innerText(),/Graneleiro|graneleiro/);assert.match(await page.locator('#dialog').innerText(),/36,80/);assert.equal(await page.locator('.vessel-photo img').count(),1);await page.getByRole('button',{name:'Selecionar frete',exact:true}).click();assert.equal(await page.locator('[data-tab="ocean"][aria-selected="true"]').count(),1);
+ await page.getByRole('button',{name:'Brasil',exact:true}).click();
  const tab=async n=>page.getByRole('tab',{name:n,exact:true}).click();
  const select=async id=>page.locator('[data-act="select"][data-id="'+id+'"]').click();
  const confirm=async()=>{await page.getByRole('button',{name:'Confirmar contrato',exact:true}).click();await page.locator('#dialog-confirm').click();};
@@ -57,9 +62,9 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
  await page.getByRole('button',{name:'Testar prévia',exact:true}).click();await page.waitForURL('**/guided.html?preview=admin');
  await page.getByRole('button',{name:'Pular tutorial',exact:true}).click();
  await page.getByRole('button',{name:'Cronometrado · 2 min/rodada',exact:true}).waitFor();
- await page.getByRole('button',{name:'Tempo livre',exact:true}).click();assert.match(await page.locator('#market-metrics').innerText(),/5,8000/);assert.match(await page.locator('#top-status').innerText(),/PRÉVIA ADMIN/);
+ await page.getByRole('button',{name:'Tempo livre',exact:true}).click();assert.match(await page.locator('#guided-market').innerText(),/5,8000/);assert.match(await page.locator('#top-status').innerText(),/PRÉVIA ADMIN/);
  await page.getByRole('button',{name:'Voltar ao Admin',exact:true}).click();await page.locator('#dialog-confirm').click();await page.waitForURL('**/guided-admin.html');
- await page.goto(base+'guided.html');await page.getByRole('button',{name:'Pular tutorial',exact:true}).click();await page.getByRole('button',{name:'Tempo livre',exact:true}).click();assert.match(await page.locator('#market-metrics').innerText(),/6,2000/);assert.doesNotMatch(await page.locator('#top-status').innerText(),/PRÉVIA ADMIN/);
+ await page.goto(base+'guided.html');await page.getByRole('button',{name:'Pular tutorial',exact:true}).click();await page.getByRole('button',{name:'Tempo livre',exact:true}).click();assert.match(await page.locator('#guided-market').innerText(),/6,2000/);assert.doesNotMatch(await page.locator('#top-status').innerText(),/PRÉVIA ADMIN/);
  await page.unroute('https://router.project-osrm.org/**');await page.route('https://router.project-osrm.org/**',r=>r.abort());await tab('Originação');await select(3);await page.locator('#port').selectOption('santos');await page.waitForFunction(()=>document.querySelector('#map-note').textContent.includes('ligação ilustrativa'));
  for(let i=1;i<=10;i++)await closeRound();assert.match(await page.locator('.result').innerText(),/Sem nota/);
  assert.deepEqual(errors,[]);console.log('PASS: Academy, 10 rounds, score, themes, mobile, Admin validation/preview isolation, OSRM fallback and no-trades.');

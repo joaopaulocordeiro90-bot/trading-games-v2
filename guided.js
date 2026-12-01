@@ -376,10 +376,13 @@ function chart(rs,key,label,d){
 /* Visual language taken from the approved Campaign: full-viewport map,
    floating news/header, independent right drawer, compact book overlays. */
 const mapBases={street:{label:'Ruas',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'},topo:{label:'Topográfico',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'},satellite:{label:'Satélite',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'}};
-let routeBounds=null,mapStyle='street',tileErrors=0,tileTimer=null;
+let routeBounds=null,mapStyle='street',tileErrors=0,tileTimer=null,mapView='brazil';
+const views=[['brazil','Brasil'],['chicago','CBOT'],['china','China CFR'],['ocean','Marítimo']];
+const chicago=[41.8789,-87.6324],chinaPoints=[[38.93,121.66],[38.98,117.75],[35.98,120.32],[35.40,119.58]],shipPoints=[[-0.35,-47.65],[-2.0,-42.6],[-24.8,-44.9],[-27.7,-46.8],[-32.6,-50.0]];
+const shipNames=['TG Atlantic','TG Horizon','TG Santos','TG Pacific','TG Meridian'];
 function shell(){
  document.body.classList.add('campaign-desk');
- app.innerHTML='<section class="guided-map-desk" aria-label="Mesa comercial do Iniciante"><div id="map" aria-label="Mapa interativo das origens e portos"></div><div class="guided-overlays"><section class="floating-news"><div class="eyebrow">NOTÍCIA-MESTRE · <span id="news-round"></span></div><h2 id="headline"></h2><p id="news"></p></section><aside class="guided-drawer"><div class="drawer-head"><div class="eyebrow">MESA COMERCIAL · SOJA</div><h2 id="drawer-title">Escolha sua operação</h2><p>Originação · logística · venda CFR</p></div><nav class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" data-act="tab" data-tab="'+k+'" aria-selected="false">'+esc(l)+'</button>').join('')+'</nav><div class="drawer-scroll"><section id="panel" aria-live="polite"></section></div><div class="drawer-foot"><div class="contract-actions" id="contract-actions"></div><p class="notice" id="notice" role="status"></p><div class="footer-actions">'+button('guide','Guia')+button('general-map','Visão geral')+button('advance','Fechar rodada','primary')+'</div></div></aside><div class="floating-book"><div class="metrics" id="market-metrics"></div><details id="ports-details"><summary>Corredores de exportação</summary><div class="port-table" id="ports"></div></details></div><div class="map-note" id="map-note">Selecione uma origem e um corredor para visualizar a rota.</div></div></section>';
+ app.innerHTML='<section class="guided-map-desk" aria-label="Mesa comercial do Iniciante"><div id="map" aria-label="Mapa interativo das origens e portos"></div><div class="guided-overlays"><nav class="global-map-nav" aria-label="Visões do mapa">'+views.map(([k,n])=>button('map-view',n,'','data-view="'+k+'" aria-pressed="'+(k===mapView)+'"')).join('')+'</nav><section class="floating-news"><div class="eyebrow">NOTÍCIA-MESTRE · <span id="news-round"></span></div><h2 id="headline"></h2><p id="news"></p></section><aside class="guided-drawer"><div class="drawer-head"><div class="eyebrow">MESA COMERCIAL · SOJA</div><h2 id="drawer-title">Escolha sua operação</h2><p>Originação · logística · venda CFR</p></div><nav class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" data-act="tab" data-tab="'+k+'" aria-selected="false">'+esc(l)+'</button>').join('')+'</nav><div class="drawer-scroll"><section id="panel" aria-live="polite"></section></div><div class="drawer-foot"><div class="contract-actions" id="contract-actions"></div><p class="notice" id="notice" role="status"></p><div class="footer-actions">'+button('guide','Guia')+button('general-map','Visão geral')+button('advance','Fechar rodada','primary')+'</div></div></aside><div class="floating-book"><div class="metrics" id="market-metrics"></div><details id="ports-details"><summary>Corredores de exportação</summary><div class="port-table" id="ports"></div></details></div><div class="map-note" id="map-note">Selecione uma origem e um corredor para visualizar a rota.</div></div></section>';
 }
 function updateOverlayOffset(){if(document.body.classList.contains('campaign-desk'))document.body.style.setProperty('--guided-top',Math.ceil(document.querySelector('header.top').getBoundingClientRect().bottom+16)+'px');}
 function fitVisible(bounds){
@@ -387,7 +390,7 @@ function fitVisible(bounds){
  if(!map||!bounds?.isValid())return;
  const size=map.getSize(),w=size.x,h=size.y,mobile=w<=760;
  const mapRect=$('map').getBoundingClientRect(),head=document.querySelector('header.top'),side=document.querySelector('.guided-drawer'),news=document.querySelector('.floating-news'),book=document.querySelector('.floating-book');
- const top=Math.max(12,news.getBoundingClientRect().bottom-mapRect.top+12);
+ const top=Math.max(12,news.getBoundingClientRect().bottom-mapRect.top+12,document.querySelector('.global-map-nav').getBoundingClientRect().bottom-mapRect.top+12);
  const bottom=mobile?side.offsetHeight+25:Math.min(h*.22,book.offsetHeight+30);
  const right=mobile?20:side.offsetWidth+36,left=mobile?20:48;
  const safeTop=Math.min(top,Math.max(15,h-bottom-70));
@@ -395,9 +398,41 @@ function fitVisible(bounds){
 }
 function generalMap(){
  if(!map)return;
- const coords=engine.current().offers_exw.map(o=>o.coordinates).concat(engine.ports.map(p=>portCoords[p.key]).filter(Boolean));
+ const coords=mapView==='chicago'?[[41.72,-87.85],[42.03,-87.45]]:mapView==='china'?chinaPoints:mapView==='ocean'?shipPoints.concat(engine.ports.map(p=>portCoords[p.key]).filter(Boolean)):engine.current().offers_exw.map(o=>o.coordinates).concat(engine.ports.map(p=>portCoords[p.key]).filter(Boolean));
  if(coords.length)fitVisible(L.latLngBounds(coords));
 }
+function changeView(v){
+ if(!views.some(x=>x[0]===v))return;
+ if(mapView!==v)clearRoute();
+ mapView=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+ drawPins();generalMap();
+ if($('map-note'))$('map-note').textContent={brazil:'Origens e corredores comerciais simulados · rota rodoviária quando disponível.',chicago:'Chicago, EUA · referência CBOT da rodada, não cotação ao vivo.',china:'Norte da China · destinos indicativos dos BIDs simulados, não portos contratuais.',ocean:'Costa brasileira · posições ilustrativas dos navios, não rastreamento AIS.'}[v];
+}
+function marketDetails(){
+ const r=engine.current(),prev=data.scenarios.find(s=>s.id===engine.state.scenarioId).rounds[r.round-2],delta=prev?r.cbot_cent_bu-prev.cbot_cent_bu:null;
+ openDialog('CBOT · Chicago', '<div class="metrics">'+metric('Soja CBOT',fmt(r.cbot_cent_bu,2)+' c/bu')+metric('Variação da rodada',delta===null?'—':basis(delta))+metric('USDBRL',fmt(r.usd,4))+'</div><p>Referência de futuros da soja utilizada no cenário. O contrato específico não está cadastrado. Chicago + basis forma o flat price; câmbio converte o preço em reais.</p><p class="muted">Dados simulados da rodada '+r.round+'. Não são cotações em tempo real.</p>',button('dialog-close','Fechar'));
+}
+function bidDetails(o){
+ const r=engine.current(),b=engine.state.confirmed.china[r.round],same=b?.id===o.id;
+ openDialog(o.label+' · CFR Norte da China',row('Basis CFR',basis(o.basis_cent_bu))+row('Volume',ton(o.volume_t))+row('Preço equivalente',usd(engine.salePrice(o))+'/t')+row('Receita contratual',usd(engine.salePrice(o)*o.volume_t))+row('Destino',o.destination)+row('Status',same?'Contratado':b?'Indisponível nesta rodada':'Disponível')+'<p class="muted">Comprador simulado. Posição no mapa meramente indicativa; receita reconhecida somente após execução.</p>',button('dialog-close','Fechar')+(!b?button('map-offer','Selecionar BID','primary','data-kind="china" data-id="'+esc(o.id)+'"'):''));
+}
+const shipPhoto='https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Newcastle_-_Bulk_carrier_passing_Nobbys.jpg/960px-Newcastle_-_Bulk_carrier_passing_Nobbys.jpg';
+const shipSource='https://commons.wikimedia.org/wiki/File:Newcastle_-_Bulk_carrier_passing_Nobbys.jpg';
+function shipName(id){return shipNames[(Number(id)-1)%shipNames.length]||'TG Bulk';}
+function shipDetails(o,plan=null){
+ const r=engine.current(),s=engine.state,confirmed=s.confirmed.ocean[r.round],availablePorts=o.allowed_ports.filter(p=>!s.freightPlansByPort[p]);
+ const status=plan?(plan.shipComplete?'Executado':plan.shipped_t?'Carregando':plan.linkedBidRound?'Contratado e vinculado':'Contratado'):confirmed?'Indisponível nesta rodada':availablePorts.length?'Disponível':'Sem porto disponível';
+ const image='<figure class="vessel-photo"><img src="'+shipPhoto+'" alt="Fotografia ilustrativa de um navio graneleiro" referrerpolicy="no-referrer"><div class="vessel-fallback" hidden><svg viewBox="0 0 300 110" role="img" aria-label="Ilustração de graneleiro"><path d="M15 65H285L255 95H40Z" fill="#233f54"/><path d="M15 65H285L273 77H25Z" fill="#b74d40"/><path d="M40 65V25H83V65M93 58H245V65H93Z" fill="#d8e2e8"/><path d="M0 98Q25 91 50 98T100 98T150 98T200 98T250 98T300 98" fill="none" stroke="#72b3ce" stroke-width="4"/></svg></div><figcaption>Foto ilustrativa de outro graneleiro, não da embarcação fictícia. <a href="'+shipSource+'" target="_blank" rel="noopener noreferrer">AussieLegend / Wikimedia Commons · domínio público</a></figcaption></figure>';
+ const fields=row('Tipo','Bulk carrier / graneleiro')+row('Oferta',o.label)+row('Capacidade',ton(o.capacity_t))+row('Frete',usd(o.usd_t)+'/t')+row('Valor total',usd(o.capacity_t*o.usd_t))+row('Portos',plan?portName(plan.port):o.allowed_ports.map(portName).join(' / '))+row('Destino',o.destination)+row('Janela','R'+(plan?.targetRound||r.round))+row('Demurrage por rodada',usd(o.demurrage_usd_round))+row('Status',status)+(plan?row('Volume carregado',ton(plan.shipped_t))+row('BID vinculado',plan.linkedBidRound?'R'+plan.linkedBidRound:'Sem vínculo'):'');
+ openDialog(shipName(o.id)+' · '+o.label,'<div class="vessel-sheet">'+image+'<div>'+fields+'</div></div><p class="muted">Embarcação fictícia do jogo. Posição, nome e foto são ilustrativos; não há IMO, velocidade ou ETA reais cadastrados.</p>',button('dialog-close','Fechar')+(!plan&&!confirmed&&availablePorts.length?button('map-offer','Selecionar frete','primary','data-kind="ocean" data-id="'+esc(o.id)+'"'):plan&&!plan.shipComplete&&!plan.linkedBidRound?button('map-book','Vincular BID','primary'):''));
+ const img=dialog.querySelector('.vessel-photo img');img.onerror=()=>{img.hidden=true;dialog.querySelector('.vessel-fallback').hidden=false;};
+}
+function worldPin(xy,title,icon,label,sub,cls,fn){
+ return L.marker(xy,{title,keyboard:true,riseOnHover:true,icon:L.divIcon({className:'tg-world-marker',html:'<div class="world-pin '+cls+'"><div class="world-icon">'+icon+'</div><div class="world-label">'+esc(label)+'<small>'+esc(sub)+'</small></div></div>',iconSize:[112,68],iconAnchor:[56,37]})}).on('click',fn).addTo(pins);
+}
+const exchangeIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12L16 4L29 12ZM6 14H26M8 14V25M14 14V25M20 14V25M26 14V25M4 27H28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const vesselIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L27 22L16 28L5 22Z" fill="currentColor"/><path d="M16 7V21M10 22H22" stroke="#34516a" stroke-width="2" fill="none"/></svg>';
+const bidIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25V12L15 5V25M15 25V15L27 8V25M3 26H29M8 16H11M8 20H11M20 17H24M20 21H24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
 function setMapStyle(style){
  if(!map||!mapBases[style])return;
  mapStyle=style;$('map-style').value=style;clearTimeout(tileTimer);
@@ -418,7 +453,10 @@ function loadMap(){
 function drawPins(){
  if(!pins||!map)return;pins.clearLayers();
  const r=engine.current(),confirmed=engine.state.confirmed.exw[r.round];
- for(const o of r.offers_exw){
+ if(mapView==='chicago'){worldPin(chicago,'CBOT Chicago',exchangeIcon,'CBOT',fmt(r.cbot_cent_bu,2)+' c/bu','exchange',marketDetails);return;}
+ if(mapView==='china'){r.china_offers.forEach((o,i)=>{const b=engine.state.confirmed.china[r.round];worldPin(chinaPoints[i%chinaPoints.length],o.label,bidIcon,o.label,basis(o.basis_cent_bu),'bid '+(b?.id===o.id?'contracted':b?'unavailable':''),()=>bidDetails(o));});return;}
+ if(mapView==='ocean'){r.ocean_freight.forEach((o,i)=>{const plan=Object.values(engine.state.freightPlansByPort).find(p=>p.contractRound===r.round&&p.id===o.id);worldPin(plan?portCoords[plan.port]:shipPoints[i%shipPoints.length],shipName(o.id)+' '+o.label,vesselIcon,shipName(o.id),usd(o.usd_t)+'/t','vessel '+(plan?'contracted':''),()=>shipDetails(o,plan));});for(const plan of Object.values(engine.state.freightPlansByPort).filter(p=>p.contractRound!==r.round)){worldPin(portCoords[plan.port],shipName(plan.id)+' R'+plan.contractRound,vesselIcon,shipName(plan.id),plan.shipComplete?'Executado':'R'+plan.contractRound+' · '+ton(plan.shipped_t),'vessel contracted',()=>shipDetails(plan,plan));}}
+ if(mapView==='brazil')for(const o of r.offers_exw){
   const selectedNow=tab==='exw'&&String(o.id)===selected,bought=confirmed?.id===o.id;
   const content='<div class="campaign-money '+(selectedNow?'selected ':'')+(bought?'confirmed':'')+'"><div class="campaign-money-icon">'+(bought?'✓':'$')+'</div><div class="campaign-money-name">'+esc(o.city)+'<small>R$ '+fmt(o.price_brl_saca,2)+'</small></div></div>';
   L.marker(o.coordinates,{title:o.city+' / '+o.uf+' · '+ton(o.volume_t),keyboard:true,riseOnHover:true,icon:L.divIcon({className:'tg-origin-marker',html:content,iconSize:[86,68],iconAnchor:[43,37]})}).bindTooltip(esc(o.city+' / '+o.uf+' · '+ton(o.volume_t))).on('click',()=>{tab='exw';selected=String(o.id);chosenPort='';clearRoute();renderPanel();drawPins();}).addTo(pins);
@@ -438,7 +476,7 @@ async function showRoute(o,p){
  }catch(e){if(version===routeVersion&&$('map-note'))$('map-note').textContent='Rota rodoviária indisponível. Linha tracejada é ligação ilustrativa, não distância rodoviária.';}finally{clearTimeout(timeout);if(routeReq===c)routeReq=null;}
 }
 function renderMarket(){
- const r=engine.current(),b=engine.book(),a=engine.accounting();$('market-metrics').innerHTML=metric('Chicago',fmt(r.cbot_cent_bu,0)+' c/bu')+metric('USDBRL',fmt(r.usd,4))+metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Exposição líquida',b.positionLabel)+metric('Resultado + MTM físico',usd(a.economicPnl));$('headline').textContent=r.headline;$('news').textContent=r.news;$('news-round').textContent=String(r.round).padStart(2,'0');$('guided-rounds').innerHTML='<span>RODADA</span>'+Array.from({length:data.rules.rounds},(_,i)=>'<span class="round-chip '+(i+1===r.round?'active':i+1<r.round?'done':'')+'" aria-label="Rodada '+(i+1)+'" '+(i+1===r.round?'aria-current="step"':'')+'>'+(i+1<r.round?'✓':i+1)+'</span>').join('');
+ const r=engine.current(),b=engine.book(),a=engine.accounting();$('guided-market').innerHTML='<span>CBOT <strong>'+fmt(r.cbot_cent_bu,2)+' c/bu</strong></span><span>USDBRL <strong>'+fmt(r.usd,4)+'</strong></span>';$('market-metrics').innerHTML=metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Exposição líquida',b.positionLabel)+metric('Resultado + MTM físico',usd(a.economicPnl));$('headline').textContent=r.headline;$('news').textContent=r.news;$('news-round').textContent=String(r.round).padStart(2,'0');$('guided-rounds').innerHTML='<span>RODADA</span>'+Array.from({length:data.rules.rounds},(_,i)=>'<span class="round-chip '+(i+1===r.round?'active':i+1<r.round?'done':'')+'" aria-label="Rodada '+(i+1)+'" '+(i+1===r.round?'aria-current="step"':'')+'>'+(i+1<r.round?'✓':i+1)+'</span>').join('');
  $('ports').innerHTML='<h3>Corredores de exportação</h3>'+table(['Porto','Basis FOB','Originado','Estoque aberto'],engine.ports.map(p=>[p.label,basis(r.basis_porto[p.key]),ton(b.portVolumes[p.key]),ton(b.portOpenVolumes[p.key])]));
  updateStatus();
 }
@@ -478,7 +516,7 @@ function renderPanel(){
 function quote(){const p=$('port')?.value,o=currentOffer(),q=$('quote');if(!q||!o)return;if(!p){q.innerHTML='';return;}if(tab==='exw'){const c=engine.cost(o,p);q.innerHTML=row('Soja interior/t',usd(c.exwUsdT))+row('Frete interno/t',usd(c.inlandUsdT))+row('Fobbing/t',usd(c.fobbingUsdT))+row('FOB equivalente/t',usd(c.fobUsdT))+row('Basis FOB',basis(c.originBasis));}else{const b=engine.book();q.innerHTML=row('Estoque não liquidado no porto',ton(b.portOpenVolumes[p]))+'<p class="muted">Verifique lastro e disponibilidade antes de contratar.</p>';}}
 function updateStatus(){if(phase!=='game')return;const left=timed?Math.max(0,Math.ceil((deadline-Date.now())/1000)):0;status('Rodada '+engine.state.round+' / '+data.rules.rounds+' · '+(timed?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Tempo livre'));}
 function startClock(){stopTimer();deadline=Date.now()+data.rules.time_per_round_s*1000;updateStatus();if(timed)timer=setInterval(()=>{if(phase!=='game')return;updateStatus();if(Date.now()>=deadline){closeDialog();finishRound();}},250);}
-function start(t){timed=!!t&&data.rules.time_control_enabled;engine=TGCommercial.createScenarioEngine(data);phase='game';tab='market';selected=null;chosenPort='';advancing=false;shell();renderMarket();renderPanel();updateOverlayOffset();loadMap();startClock();}
+function start(t){timed=!!t&&data.rules.time_control_enabled;engine=TGCommercial.createScenarioEngine(data);phase='game';tab='market';mapView='brazil';selected=null;chosenPort='';advancing=false;shell();renderMarket();renderPanel();updateOverlayOffset();loadMap();startClock();}
 function refresh(){renderMarket();renderPanel();drawPins();}
 function commit(){const o=currentOffer(),p=$('port')?.value,bid=$('bid')?.value,r=engine.state.round,kind=tab;if(!o)throw Error('Selecione uma oferta.');if(kind!=='china'&&!p)throw Error('Selecione o porto.');ask('Confirmar contrato firme?',kind==='exw'?'Compra de '+ton(o.volume_t)+' em '+portName(p)+'. Não poderá ser desfeita.':kind==='ocean'?'Frete de '+ton(o.capacity_t)+' em '+portName(p)+', janela R'+r+'. Não poderá ser desfeito.':'Venda de '+ton(o.volume_t)+' para '+o.destination+'. Não poderá ser desfeita.',()=>{if(phase!=='game'||engine.state.round!==r)throw Error('A rodada já foi encerrada.');if(kind==='exw')engine.buy(o.id,p);else if(kind==='ocean')engine.contract(o.id,p,r,bid);else engine.sell(o.id);selected=null;chosenPort='';clearRoute();refresh();});}
 function confirmRound(){
@@ -491,7 +529,7 @@ function finishRound(){
  openDialog('Fechamento · rodada '+lastReport.round,'<div class="metrics">'+metric('Navios executados (acum.)',b.completeFlowCount)+metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Resultado contabilizado',usd(a.realizedPnl))+metric('Demurrage acumulado',usd(a.demurrage))+'</div>'+table(['Evento','Porto','Volume / custo'],events.map(e=>[{purchase:'Compra',sale:'Venda',freight:'Frete',link:'Vínculo',loading:'Carregamento',execution:'Execução',demurrage:'Demurrage'}[e.type]||e.type,e.port?portName(e.port):'—',e.volume_t?ton(e.volume_t):e.cost_usd!=null?usd(e.cost_usd):'—']))+'<div class="guide">'+esc(b.openSaleVolume>b.inventoryVolume?'Há vendas pendentes superiores ao estoque total. Revise a exposição e os corredores.':b.loadedPendingT?'Há carga parcial sem receita reconhecida. Complete o navio no porto vinculado.':events.length?'Revise as decisões, os custos e a posição por porto antes de contratar novos volumes.':'Nenhuma operação registrada nesta rodada. Avalie o contexto antes de operar.')+'</div>',button('continue-round',finished?'Ver resultado final':'Iniciar rodada '+engine.state.round,'primary'));
  }catch(e){phase='game';advancing=false;notice(e.message);startClock();}}
 dialog.addEventListener('cancel',e=>{if(phase==='feedback')e.preventDefault();});
-function continueRound(){if(phase!=='feedback')return;closeDialog();advancing=false;if(engine.state.finished){result();return;}phase='game';tab='market';selected=null;chosenPort='';refresh();generalMap();startClock();}
+function continueRound(){if(phase!=='feedback')return;closeDialog();advancing=false;if(engine.state.finished){result();return;}phase='game';tab='market';selected=null;chosenPort='';refresh();changeView('brazil');startClock();}
 function result(){
  phase='result';stopTimer();clearRoute();clearTimeout(tileTimer);if(map){map.stop();map.remove();map=null;pins=null;routeLayer=null;tileLayer=null;}document.body.classList.remove('campaign-desk');
  status('Partida encerrada');const f=engine.final(),a=f.out.total,sc=TGAcademy.score(engine,data);
@@ -517,13 +555,16 @@ function act(b){const a=b.dataset.act;
  }
  if(a==='continue-round'){continueRound();return;}
  if(phase!=='game')return;
- if(a==='tab'){tab=b.dataset.tab;selected=null;chosenPort='';clearRoute();refresh();document.querySelector('.drawer-scroll').scrollTop=0;}
+ if(a==='tab'){tab=b.dataset.tab;selected=null;chosenPort='';clearRoute();refresh();if(tab==='exw'||tab==='ocean'||tab==='china')changeView(tab==='exw'?'brazil':tab);document.querySelector('.drawer-scroll').scrollTop=0;}
+ if(a==='map-view'){changeView(b.dataset.view);}
+ if(a==='map-offer'){closeDialog();tab=b.dataset.kind;selected=b.dataset.id;chosenPort='';clearRoute();refresh();changeView(tab);document.querySelector('.drawer-scroll').scrollTop=0;}
+ if(a==='map-book'){closeDialog();tab='book';selected=null;chosenPort='';refresh();document.querySelector('.drawer-scroll').scrollTop=0;}
  if(a==='select'){selected=b.dataset.id;chosenPort='';clearRoute();renderPanel();drawPins();}
  if(a==='discard'){selected=null;chosenPort='';clearRoute();refresh();}
  if(a==='guide')openDialog('Guia · '+tabs.find(x=>x[0]===tab)[1],'<p>'+esc(guides[tab])+'</p><p class="muted">'+esc(engine.current().decision_prompt)+'</p>',button('glossary','Glossário')+button('dialog-close','Fechar'));
  if(a==='commit')commit();
  if(a==='link'){const p=$('link-port').value,bid=$('link-bid').value;if(!p||!bid)throw Error('Selecione frete e BID.');const r=engine.state.round;ask('Confirmar vínculo?','O frete e a venda ficarão associados ao porto escolhido.',()=>{if(phase!=='game'||engine.state.round!==r)throw Error('Rodada encerrada.');engine.link(p,bid);refresh();});}
- if(a==='general-map'){clearRoute();generalMap();}
+ if(a==='general-map'){clearRoute();changeView('brazil');}
  if(a==='advance')confirmRound();
  if(a==='finish-round')finishRound();
 }
