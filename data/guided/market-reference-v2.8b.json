@@ -1,0 +1,240 @@
+{
+  "version": "v2.8b",
+  "purpose": "Reference audit and anchor provenance; all active game quotes remain simulated.",
+  "road": {
+    "source": "BRZ_Fretes_2026-11-11_S46_FX_1111_MARITIMO_1111_V22f_DASHBOARD_ZOOM.html",
+    "sha256": "d171b51f48f9ac885446ec3b21e6ee9a98c0121c2b4b05192dfedd2e63784f4c",
+    "blob": "dataRodo",
+    "week": "2026-S46",
+    "unit": "BRL/t",
+    "tax": "sem ICMS",
+    "rows": [
+      {
+        "origin": "rio verde/GO",
+        "port": "santos",
+        "brl_t": 290,
+        "id": "fS46_PDF_083",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "rio verde/GO",
+        "port": "paranagua",
+        "brl_t": 335,
+        "id": "fS46_PDF_084",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "balsas/MA",
+        "port": "barcarena",
+        "brl_t": 300,
+        "id": "fS46_PDF_164",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "balsas/MA",
+        "port": "itaqui",
+        "brl_t": 250,
+        "id": "fS46_PDF_165",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "balsas/MA",
+        "port": "santos",
+        "brl_t": 630,
+        "id": "fS46_PDF_167",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "querência/MT",
+        "port": "santos",
+        "brl_t": 450,
+        "id": "fS46_PDF_377",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "querência/MT",
+        "port": "paranagua",
+        "brl_t": 450,
+        "id": "fS46_PDF_378",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "querência/MT",
+        "port": "barcarena",
+        "brl_t": 400,
+        "id": "fS46_PDF_380",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "querência/MT",
+        "port": "itaqui",
+        "brl_t": 440,
+        "id": "fS46_PDF_382",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "londrina/PR",
+        "port": "paranagua",
+        "brl_t": 170,
+        "id": "fS46_PDF_456",
+        "kind": "spot_reference"
+      },
+      {
+        "origin": "londrina/PR",
+        "port": "riogrande",
+        "brl_t": 315,
+        "id": "fS46_PDF_466",
+        "kind": "spot_reference"
+      }
+    ],
+    "missing": [
+      {
+        "origin": "querência/MT",
+        "port": "riogrande",
+        "kind": "no_exact_pair_in_source"
+      },
+      {
+        "origin": "rio brilhante/MS",
+        "port": "santos",
+        "kind": "no_exact_pair_in_source"
+      },
+      {
+        "origin": "rio brilhante/MS",
+        "port": "paranagua",
+        "kind": "no_exact_pair_in_source"
+      },
+      {
+        "origin": "rio brilhante/MS",
+        "port": "riogrande",
+        "kind": "no_exact_pair_in_source"
+      },
+      {
+        "origin": "londrina/PR",
+        "port": "santos",
+        "kind": "no_exact_pair_in_source"
+      }
+    ],
+    "proxies": [
+      {
+        "origin": "Rio Brilhante/MS",
+        "proxy": "Maracaju/MS",
+        "port": "Santos",
+        "brl_t": 345,
+        "id": "fS46_PDF_249"
+      },
+      {
+        "origin": "Rio Brilhante/MS",
+        "proxy": "Maracaju/MS",
+        "port": "Paranaguá",
+        "brl_t": 300,
+        "id": "fS46_PDF_248"
+      },
+      {
+        "origin": "Rio Brilhante/MS",
+        "proxy": "Maracaju/MS",
+        "port": "Rio Grande",
+        "brl_t": 385,
+        "id": "fS46_PDF_256"
+      }
+    ],
+    "unobserved_simulated": [
+      {
+        "origin": "Querência/MT",
+        "port": "Rio Grande",
+        "brl_t": 502.2
+      },
+      {
+        "origin": "Londrina/PR",
+        "port": "Santos",
+        "brl_t": 198.4
+      }
+    ]
+  },
+  "physical": {
+    "source": "BRZ_Replacement_2026-11-12_C12_AUDITORIA_D1_D7_D30_FARELO_V4ES.html",
+    "sha256": "2ab1862c097eb7892bc817e1c2b295c0da9175427203fb95244a6b88d6972b2e",
+    "blob": "dataPrecos",
+    "reference_date": "2026-11-12",
+    "delivery": "2027-02-28",
+    "shipment": "Mar-27",
+    "cbot_contract": "H27",
+    "fx_contract": "DOLH27",
+    "cbot_cent_bu": 1225.5,
+    "usd": 5.7644,
+    "kind": "mid bid/offer; no confirmed trade; captured quotes not settlement",
+    "rows": [
+      {
+        "origin": "londrina/PR",
+        "brl_sc": 142.5,
+        "id": "p059812"
+      },
+      {
+        "origin": "querência/MT",
+        "brl_sc": 124,
+        "id": "p059842"
+      },
+      {
+        "origin": "rio verde/GO",
+        "brl_sc": 133,
+        "id": "p059852"
+      }
+    ],
+    "missing": [
+      "balsas/MA",
+      "rio brilhante/MS"
+    ],
+    "proxies": [
+      {
+        "kind": "regional_proxy",
+        "origin": "Porto Nacional/TO",
+        "id": "p059837",
+        "brl_sc": 129,
+        "note": "Praça de outra UF, proxy regional não validado por paridade para Balsas."
+      },
+      {
+        "kind": "regional_proxy",
+        "origin": "Maracaju/MS",
+        "id": "p059815",
+        "brl_sc": 129,
+        "note": "Proxy regional para Rio Brilhante, não cotação local."
+      }
+    ]
+  },
+  "ocean": {
+    "source": "same BRZ Replacement file",
+    "blob": "dataState.oceanFreightMonthly",
+    "date": "2026-11-12",
+    "destination": "China",
+    "shipment": "Mar-27",
+    "usd_t": {
+      "santos": 45.3,
+      "paranagua": 47,
+      "itaqui": 46.5,
+      "barcarena": null,
+      "riogrande": null
+    },
+    "fobbing_usd_t": 11
+  },
+  "limitations": [
+    "Reference-date quotes, not live, not executed trades and not guaranteed forward trucking tariffs.",
+    "Missing route/physical/ocean observations are never filled silently. Existing simulated rates remain unchanged in this release.",
+    "H27 and DOLH27 refer to observed historical reference data, not a newly assigned contract for the fictional 10-round scenario."
+  ],
+  "cfr": {
+    "blob": "CFR_CHINA_OFFER_REPORT",
+    "date": "2026-10-27",
+    "shipment": "Mar-27",
+    "basis_cent_bu": 120,
+    "cbot_contract": "H27",
+    "kind": "seller_offer_only",
+    "note": "Não há BID observado nesta leitura. BIDs do cenário são inteiramente fictícios."
+  },
+  "fob": {
+    "blob": "dataBasisFOB",
+    "key": "Soybean|Santos|FH|03-2027|bid",
+    "date": "2026-11-05",
+    "basis_cent_bu": -10,
+    "offer_date": "2026-11-06",
+    "offer_basis_cent_bu": 0
+  }
+}

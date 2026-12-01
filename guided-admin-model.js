@@ -1,7 +1,7 @@
 /* Local scenario editor policy. No writes to repository or production storage. */
 (function(root){
 'use strict';
-const key='tg_guided_admin_preview_v2_brl',draftKey='tg_guided_admin_draft_v2_brl';
+const key='tg_guided_admin_preview_v28b',draftKey='tg_guided_admin_draft_v28b';
 const clone=o=>JSON.parse(JSON.stringify(o));
 function validateDraft(d,base){
  if(d.rules?.inland_freight_currency!==base.rules?.inland_freight_currency)throw Error('Moeda da base incompatível. Importe a versão BRL V2.8; rascunhos USD anteriores não são sobrescritos.');
@@ -22,6 +22,7 @@ function validateDraft(d,base){
    if(r[k].length!==b[k].length||r[k].some((v,j)=>v.id!==b[k][j].id))fail('Rodada '+r.round+': IDs e quantidade de ofertas fixos.');
   }
   for(const [j,o] of r.offers_exw.entries()){const old=b.offers_exw[j];if(o.city!==old.city||o.uf!==old.uf||JSON.stringify(o.coordinates)!==JSON.stringify(old.coordinates))fail('Geografia auditada fixa; altere apenas fornecedor e parâmetros comerciais.');}
+  if(['venc_cbot','venc_cambio','delivery_month','shipment_month','reference_date','session_kind'].some(k=>r[k]!==b[k]))fail('Vencimentos e janelas de referência fixos neste cenário.');
   if(r.saca_to_t!==b.saca_to_t||r.conv_centbu_to_usd_t!==b.conv_centbu_to_usd_t)fail('Conversões físicas fixas.');
  }
  return true;
