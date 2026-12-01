@@ -1,0 +1,491 @@
+/* Guided desk: native HTML/SVG and Leaflet, using TGCommercial as sole commercial ledger. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),app=$('app'),dialog=$('dialog');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=0)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),usd=x=>'US$ '+fmt(x,2),ton=x=>fmt(x)+' t',basis=x=>(x>0?'+':'')+fmt(x,1)+' c/bu';
+const metric=(n,v)=>'<div class="metric"><small>'+esc(n)+'</small><strong>'+esc(v)+'</strong></div>';
+const row=(n,v)=>'<div class="row"><span>'+esc(n)+'</span><b>'+esc(v)+'</b></div>';
+const button=(act,label,cls='',extra='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+extra+'>'+esc(label)+'</button>';
+const table=(hs,rs)=>'<div class="tablewrap"><table><thead><tr>'+hs.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+ (rs.length?rs.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+hs.length+'">Nenhum registro.</td></tr>')+'</tbody></table></div>';
+const options=(rs,first='Selecione…')=>'<option value="">'+esc(first)+'</option>'+rs.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
+const tabs=[['market','Mercado'],['exw','Originação'],['ocean','Marítimo'],['china','Venda CFR'],['book','Book'],['mtm','MTM / P&L']];
+const portCoords={barcarena:[-1.535,-48.746],itaqui:[-2.567,-44.37],santos:[-23.954,-46.309],paranagua:[-25.503,-48.518],riogrande:[-32.034,-52.102]};
+const glossary=[
+ [
+  "ANEC",
+  "Associação Nacional dos Exportadores de Cereais. No mercado, o termo também remete ao padrão contratual muito usado em exportação de grãos."
+ ],
+ [
+  "Arbitragem",
+  "Estratégia de explorar diferenças de preço entre mercados, prazos ou instrumentos para capturar oportunidade econômica."
+ ],
+ [
+  "Armazenagem",
+  "Custo e processo de guardar a commodity até o momento do embarque, venda ou consumo."
+ ],
+ [
+  "Basis",
+  "Diferencial em relação à referência de Chicago, em c/bu."
+ ],
+ [
+  "BID",
+  "Indicação de compra do cliente; ao confirmar, torna-se venda firme do trader na simulação."
+ ],
+ [
+  "Broker",
+  "Intermediário que aproxima compradores e vendedores, ajudando na formação de negócios e informações de mercado."
+ ],
+ [
+  "Câmbio",
+  "Taxa de conversão entre moedas. No jogo, impacta diretamente preços, competitividade e resultado em reais ou dólares."
+ ],
+ [
+  "Carry",
+  "Estratégia ou relação de mercado que compara preços entre vencimentos diferentes, refletindo custo de carregamento no tempo."
+ ],
+ [
+  "CBOT",
+  "Referência de futuros de Chicago utilizada na formação do preço."
+ ],
+ [
+  "CFR",
+  "Preço incluindo custo da mercadoria e frete marítimo até o destino; não inclui seguro contratado pelo vendedor como no CIF."
+ ],
+ [
+  "CIF",
+  "Incoterm Cost, Insurance and Freight. Semelhante ao CFR, mas com seguro contratado pelo vendedor até o destino acordado."
+ ],
+ [
+  "Competitividade",
+  "Capacidade de uma origem ou rota oferecer produto ao destino final com preço atrativo frente a outras opções globais."
+ ],
+ [
+  "Comprador",
+  "Parte que adquire a mercadoria. No jogo, pode ser o comprador interno, exportador ou importador final."
+ ],
+ [
+  "Contrato",
+  "Acordo comercial que define preço, volume, qualidade, prazos e responsabilidades entre as partes."
+ ],
+ [
+  "Corredor",
+  "Rota comercial de origem a porto; a tarifa simulada não é calculada pelo mapa."
+ ],
+ [
+  "Corredor de Exportação",
+  "Fluxo logístico da origem até o porto de embarque. Exemplo: Balsas para Itaqui, Santos ou Barcarena."
+ ],
+ [
+  "CPT",
+  "Incoterm Carriage Paid To. O vendedor paga o transporte até o destino acordado, mas o risco transfere antes, no ponto de entrega ao transportador."
+ ],
+ [
+  "Custo Logístico",
+  "Soma de gastos para tirar o produto da origem e levá-lo ao destino: frete interno, portuário, marítimo e outros encargos."
+ ],
+ [
+  "DAP",
+  "Incoterm Delivered At Place. O vendedor entrega no local de destino acordado, sem desembaraço de importação."
+ ],
+ [
+  "DDP",
+  "Incoterm Delivered Duty Paid. O vendedor assume praticamente todos os custos e riscos até o destino final, inclusive tributos de importação, quando aplicável."
+ ],
+ [
+  "Demanda",
+  "Quantidade que compradores desejam adquirir em determinado nível de preço e condição de entrega."
+ ],
+ [
+  "Demurrage",
+  "Custo de atraso; aqui é cobrado por rodada posterior à janela se o navio permanece incompleto."
+ ],
+ [
+  "Diferencial",
+  "Diferença de preço entre duas origens, portos, janelas ou estruturas comerciais."
+ ],
+ [
+  "Disponível",
+  "Mercado físico de entrega imediata ou muito curta, em contraste com negócios a termo."
+ ],
+ [
+  "Dólar",
+  "Moeda de referência do comércio internacional de grãos. No jogo, afeta formação de preço e margem de exportação."
+ ],
+ [
+  "DPU",
+  "Incoterm Delivered at Place Unloaded. O vendedor entrega a mercadoria descarregada no local combinado."
+ ],
+ [
+  "Embarque",
+  "Processo de carregar a mercadoria para envio ao destino. No jogo, o timing do embarque pode afetar execução e resultado."
+ ],
+ [
+  "Exportação",
+  "Venda da commodity para outro país, normalmente com precificação baseada em bolsa, prêmio e logística."
+ ],
+ [
+  "EXW",
+  "Preço na origem; comprador assume a logística definida na simulação."
+ ],
+ [
+  "Farmer selling",
+  "Ritmo de comercialização do produtor."
+ ],
+ [
+  "FAS",
+  "Incoterm Free Alongside Ship. O vendedor entrega a mercadoria ao lado do navio no porto de embarque."
+ ],
+ [
+  "FCA",
+  "Incoterm Free Carrier. O vendedor entrega a mercadoria a um transportador nomeado pelo comprador em local acordado."
+ ],
+ [
+  "FIFO",
+  "Primeiro lote comprado, primeiro utilizado, segregado por porto."
+ ],
+ [
+  "Flat price",
+  "Preço absoluto: Chicago + basis, na mesma unidade."
+ ],
+ [
+  "Fluxo",
+  "Caminho operacional e financeiro de uma decisão: compra, logística, embarque, venda e liquidação."
+ ],
+ [
+  "FOB",
+  "Preço equivalente no porto de embarque; neste jogo: EXW convertido + rodoviário + fobbing."
+ ],
+ [
+  "Fobbing",
+  "Custos portuários simplificados; nesta simulação, US$ 11/t."
+ ],
+ [
+  "FOSFA",
+  "Federation of Oils, Seeds and Fats Associations. Padrão contratual amplamente usado em óleos, farelos e produtos relacionados."
+ ],
+ [
+  "Frete",
+  "Custo de transporte da mercadoria. No jogo há frete interno e frete marítimo."
+ ],
+ [
+  "Frete Interno",
+  "Transporte da origem até o porto ou ponto logístico interno."
+ ],
+ [
+  "Frete Marítimo",
+  "Transporte internacional do porto de origem até o destino, como a China."
+ ],
+ [
+  "Hedge",
+  "Proteção contra variações de preço; não executado neste cenário."
+ ],
+ [
+  "Importador",
+  "Parte compradora localizada no país de destino, como a China nas operações CFR do jogo."
+ ],
+ [
+  "Incoterms",
+  "Regras internacionais que definem responsabilidades, custos e riscos entre comprador e vendedor no comércio exterior."
+ ],
+ [
+  "Janela de Exportação",
+  "Período em que uma origem ou porto apresenta melhor competitividade e capacidade de embarque."
+ ],
+ [
+  "Liquidação",
+  "Fechamento financeiro de uma operação, consolidando receita, custo e resultado."
+ ],
+ [
+  "Logística",
+  "Conjunto de atividades para movimentar o produto da origem ao destino com eficiência operacional e econômica."
+ ],
+ [
+  "Long / Short",
+  "Exposição líquida em volume: estoque não liquidado menos vendas pendentes. Não é posição de futuros."
+ ],
+ [
+  "Lote",
+  "Volume negociado em uma operação específica."
+ ],
+ [
+  "Margem",
+  "Diferença entre receita e custo total da operação. É um dos principais indicadores de qualidade da decisão comercial."
+ ],
+ [
+  "Mercado Físico",
+  "Negociação da commodity real, com entrega ou retirada física, em oposição ao mercado futuro financeiro."
+ ],
+ [
+  "Mercado Futuro",
+  "Mercado de contratos padronizados negociados em bolsa, usados para precificação, hedge e especulação."
+ ],
+ [
+  "MTM",
+  "Marcação do estoque não liquidado ao FOB de referência. Não inclui hedge ou MTM dos contratos de venda e frete."
+ ],
+ [
+  "Origem",
+  "Local de onde a soja está sendo comprada. No jogo, cada origem tem seu custo, logística e competitividade."
+ ],
+ [
+  "Originação",
+  "Processo de comprar soja na origem, estruturando preço, logística e competitividade para posterior venda."
+ ],
+ [
+  "P&L",
+  "Resultado de receitas, custos e penalidades; MTM residual é mostrado separadamente."
+ ],
+ [
+  "Paranaguá",
+  "Porto de exportação brasileiro. No jogo, pode ser uma das alternativas logísticas dependendo da origem e da viabilidade."
+ ],
+ [
+  "Penalty",
+  "Penalidade aplicada quando alguma obrigação do fluxo não é cumprida conforme a regra do jogo."
+ ],
+ [
+  "Porto",
+  "Ponto logístico de embarque ou descarga. A escolha do porto impacta basis, frete e competitividade."
+ ],
+ [
+  "Posição",
+  "Exposição aberta do jogador após uma compra, venda ou contratação, ainda sujeita a oscilações de mercado."
+ ],
+ [
+  "PPE",
+  "Paridade de Exportação. Preço máximo que um comprador consegue pagar no interior mantendo viabilidade econômica de exportar."
+ ],
+ [
+  "Preço da Saca",
+  "Valor da soja cotado por saca de 60 kg, muito usado no mercado interno brasileiro."
+ ],
+ [
+  "Prêmio",
+  "Componente do preço internacional somado ou subtraído da bolsa para formar o valor negociado no mercado físico/exportação."
+ ],
+ [
+  "Rally",
+  "Movimento forte de alta dos preços em um intervalo relativamente curto."
+ ],
+ [
+  "Receita",
+  "Valor obtido com a venda da mercadoria ou com a liquidação favorável de uma operação."
+ ],
+ [
+  "Replacement",
+  "Custo equivalente para recompor a mercadoria em uma localização comercial."
+ ],
+ [
+  "Rio Grande",
+  "Porto brasileiro de exportação. No jogo, pode ou não ser viável conforme a origem escolhida."
+ ],
+ [
+  "Rodada",
+  "Unidade de tempo do jogo. Cada rodada traz novos parâmetros de mercado, oportunidades e decisões."
+ ],
+ [
+  "Rota",
+  "Caminho logístico escolhido para levar a soja da origem ao porto ou ao destino final."
+ ],
+ [
+  "Saca",
+  "Unidade muito usada no mercado brasileiro de soja. Uma saca equivale a 60 kg."
+ ],
+ [
+  "Santos",
+  "Porto brasileiro de exportação. Em muitas operações, é referência importante de basis e logística."
+ ],
+ [
+  "Spread",
+  "Diferença entre dois preços, vencimentos, mercados ou estruturas comerciais."
+ ],
+ [
+  "Stop",
+  "Nível de proteção ou limite de perda adotado para disciplinar decisões sob volatilidade."
+ ],
+ [
+  "Supply",
+  "Oferta disponível no mercado. Em grãos, depende de safra, logística, farmer selling e competitividade global."
+ ],
+ [
+  "Tempo Livre",
+  "Modo em que a rodada acontece sem cronômetro, deixando o jogador livre para analisar e decidir sem pressão de tempo."
+ ],
+ [
+  "Terminal",
+  "Estrutura portuária ou logística usada para recepção, armazenagem e embarque da mercadoria."
+ ],
+ [
+  "Teto de Compra",
+  "Preço máximo economicamente aceitável para comprar a soja sem destruir a margem da operação."
+ ],
+ [
+  "Trader",
+  "Profissional que compra e vende commodities, buscando margem, arbitragem, proteção de risco e execução eficiente."
+ ],
+ [
+  "Trading House",
+  "Empresa especializada em originação, logística, gestão de risco e comercialização internacional de commodities."
+ ],
+ [
+  "Valuation",
+  "Avaliação econômica da posição ou da operação considerando os parâmetros atuais de mercado."
+ ],
+ [
+  "Volatilidade",
+  "Intensidade das oscilações de preço. Quanto maior a volatilidade, maior a variação potencial de resultado."
+ ],
+ [
+  "Washout",
+  "Encerramento negociado de compromisso; não disponível durante a partida nesta versão."
+ ]
+];
+const guides={market:'Leia os movimentos de Chicago, câmbio, frete e prêmios antes de assumir risco. Não operar é uma decisão válida.',exw:'Compare o custo FOB, não apenas R$/sc. Escolha uma oferta e um corredor viável. A confirmação é firme.',ocean:'Confira porto, capacidade, estoque e BID. O prazo começa na rodada atual; atrasos geram demurrage.',china:'Uma venda é de 60.000 t. O BID pode ser vinculado depois; venda sem execução será penalizada.',book:'Estoque, venda pendente, frete vinculado e navio executado são estados distintos. Confira por porto.',mtm:'Resultado contabilizado e MTM físico são separados. Não há hedge nem marcação de venda ou frete em aberto.'};
+let data,academyData,preview=false,lessons,lessonIndex=0,answers={},choices={},feedback={},practice,engine,phase='loading',tab='market',selected=null,chosenPort='',routeLayer,pins,map,routeReq,routeVersion=0,tileLayer,routeType='',timer=null,deadline=0,timed=false,advancing=false,lastReport=null,glossaryReturn=null;
+const portName=k=>engine?.ports.find(p=>p.key===k)?.label||data?.corridorList.find(p=>p.key===k)?.label||k;
+function theme(){const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('tg_portal_theme_v4',t)}catch(_){}}
+$('theme').onclick=theme;
+$('exit').onclick=()=>{const target=preview?'./guided-admin.html':'./#cenarios';if(phase==='game'||phase==='feedback'){ask('Sair da partida?','O progresso desta partida não será salvo.',()=>location.assign(target));}else location.assign(target);};
+document.querySelector('.brand').onclick=e=>{if(preview||phase==='game'||phase==='feedback'){e.preventDefault();$('exit').click();}};
+function status(v){$('top-status').textContent=(preview?'PRÉVIA ADMIN · ':'')+v;}
+function stopTimer(){if(timer)clearInterval(timer);timer=null;}
+function closeDialog(){if(dialog.open)dialog.close();}
+function openDialog(title,body,actions){closeDialog();dialog.innerHTML='<h2 id="dialog-title">'+esc(title)+'</h2>'+body+'<div class="footer-actions">'+actions+'</div>';dialog.showModal();}
+function ask(title,description,fn){openDialog(title,'<p>'+esc(description)+'</p>',button('dialog-close','Cancelar')+'<button type="button" class="primary" id="dialog-confirm">Confirmar</button>');$('dialog-confirm').onclick=()=>{closeDialog();try{fn()}catch(e){notice(e.message)}};}
+function notice(message){const n=$('notice');if(n)n.textContent=message;else openDialog('Atenção','<p>'+esc(message)+'</p>',button('dialog-close','Fechar'));}
+function renderWelcome(){
+ phase='welcome';status('Aprendizado progressivo · sem cronômetro');
+ app.innerHTML='<section class="welcome"><div class="eyebrow">TRADING GAMES / ACADEMY</div><h1>Aprenda a operar soja.</h1><p class="muted">Da originação no interior à venda CFR China. Oito etapas interativas antes de uma simulação comercial de dez rodadas.</p><div class="metrics">'+metric('Aulas','08')+metric('Rodadas','10')+metric('Capacidade por navio','60.000 t')+'</div><div class="panel"><h2>Seu treinamento</h2><p>Aprenda formação de preço, comparação de corredores, gestão de contratos, FIFO, margem e exposição. Os exercícios usam a base didática padrão e não alteram sua partida, inclusive em prévias do Admin.</p><div class="actions">'+button('academy-start','Iniciar tutorial','primary')+button('setup','Pular tutorial')+button('glossary','Glossário')+'</div></div></section>';
+}
+function renderLesson(){
+ phase='academy';const l=lessons[lessonIndex],done=Object.values(answers).filter(Boolean).length;status('Academy · '+(lessonIndex+1)+'/8 · sem cronômetro');
+ const controls=l.type==='choice'?l.options.map((o,i)=>'<button class="choice" type="button" data-act="choose" data-value="'+i+'" aria-pressed="'+(String(choices[lessonIndex])===String(i))+'">'+esc(o)+'</button>').join(''):l.type==='number'?'<label class="field">Sua resposta ('+esc(l.unit)+')<input id="lesson-answer" inputmode="decimal" placeholder="Ex.: 123,45" value="'+esc(choices[lessonIndex]??'')+'"></label>':'';
+ let practiceHtml='';
+ if(l.type==='practice'){const steps=['Comprar Rio Verde · R1 · 18.000 t → Santos','Comprar Querência · R2 · 24.000 t → Santos','Comprar Rio Verde · R3 · 18.000 t; vender BID 1 e contratar FRETE 3 em Santos'];
+ const b=practice.engine.book(),a=practice.engine.accounting();
+ practiceHtml=steps.map((s,i)=>row('Passo '+(i+1),i<practice.index?'Concluído':s)).join('')+'<div class="metrics">'+metric('Originado',ton(b.originVol))+metric('Executado',ton(b.executedVolume))+metric('Resultado contabilizado',usd(a.realizedPnl))+'</div>'+button('practice',practice.index===3?'Prática concluída':'Executar passo '+(practice.index+1),'primary',practice.index===3?'disabled':'')+button('practice-reset','Reiniciar prática');}
+ app.innerHTML='<section class="academy"><div class="eyebrow">Academy / etapa '+(lessonIndex+1)+' de '+lessons.length+'</div><div class="academy-nav">'+lessons.map((v,i)=>button('lesson-nav',String(i+1),(i===lessonIndex?'current ':'')+(answers[i]?'done':''),'data-index="'+i+'" aria-label="'+esc(v.title)+'"')).join('')+'</div><div class="progress" role="progressbar" aria-label="Exercícios concluídos" aria-valuenow="'+done+'" aria-valuemax="8"><i style="width:'+done/8*100+'%"></i></div><div class="lesson"><h1>'+esc(l.title)+'</h1><p>'+esc(l.concept)+'</p><section class="exercise"><h2>'+esc(l.question)+'</h2>'+controls+practiceHtml+(l.type==='practice'?'':'<div class="actions">'+button('check','Verificar resposta','primary')+button('hint','Ver fórmula / dica')+'</div>')+'<p id="lesson-feedback" role="status" class="feedback '+(answers[lessonIndex]?'good':'')+'">'+esc(feedback[lessonIndex]||'')+'</p></section><div class="footer-actions">'+button('lesson-prev','Anterior','',lessonIndex===0?'disabled':'')+'<div class="actions">'+button('setup','Pular / ir para jogo')+button('lesson-next',lessonIndex===7?'Configurar partida':'Próxima aula','primary')+'</div></div></div></section>';
+}
+function renderSetup(){phase='setup';status('Configuração da partida');app.innerHTML='<section class="welcome"><div class="panel"><div class="eyebrow">CENÁRIO 01</div><h1>Operação integrada de exportação</h1><p>10 rodadas · 5 portos · contratos de 60.000 t. Uma compra, uma venda e um frete por rodada. Uma contratação por porto durante a partida.</p><div class="guide">No Iniciante, os fretes começam na rodada da contratação. Contratos firmes não podem ser desfeitos; custos de atraso e penalidades são simulados. Você pode decidir não operar.</div><h2>Escolha o ritmo</h2><div class="actions">'+button('start-free','Tempo livre','primary')+(data.rules.time_control_enabled?button('start-timed','Cronometrado · '+fmt(data.rules.time_per_round_s/60,1).replace(/,0$/,'')+' min/rodada'):'')+'</div><div class="footer-actions">'+button('academy-start','Voltar ao tutorial')+'</div></div></section>';}
+function chart(rs,key,label,d){
+ const vals=rs.map(r=>r[key]),mn=Math.min(...vals),mx=Math.max(...vals),x=i=>rs.length===1?24:24+i*272/(rs.length-1),y=v=>mx===mn?48:80-(v-mn)*62/(mx-mn);
+ const points=vals.map((v,i)=>x(i)+','+y(v)).join(' ');
+ return '<h3>'+esc(label)+'</h3><svg class="chart" viewBox="0 0 320 108" role="img" aria-label="'+esc(label+' até rodada '+rs.length)+'"><path d="M24 8V82H298" fill="none" stroke="currentColor" opacity=".4"/><polyline points="'+points+'" fill="none" stroke="#43b497" stroke-width="2"/>'+vals.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#43b497"/>').join('')+'<text x="25" y="103" fill="currentColor" font-size="10">R1</text><text x="295" y="103" text-anchor="end" fill="currentColor" font-size="10">R'+rs.length+'</text><text x="298" y="11" text-anchor="end" fill="currentColor" font-size="11">'+esc(fmt(vals.at(-1),d))+'</text></svg>';
+}
+function shell(){
+ app.innerHTML='<section class="workspace"><div class="metrics" id="market-metrics"></div><div class="desk"><section class="panel map-panel"><div class="map-head"><div class="eyebrow">MERCADO / LOGÍSTICA</div><h2 id="headline"></h2><p id="news"></p></div><div class="map-body"><div id="map" aria-label="Mapa interativo das origens e portos"></div></div><div class="map-note" id="map-note">Selecione uma origem e um corredor para visualizar a rota.</div><div class="port-table" id="ports"></div></section><aside class="panel"><nav class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" data-act="tab" data-tab="'+k+'" aria-selected="false">'+esc(l)+'</button>').join('')+'</nav><section id="panel" aria-live="polite"></section><p class="notice" id="notice" role="status"></p><div class="footer-actions">'+button('guide','Guia')+button('advance','Fechar rodada','primary')+'</div></aside></div></section>';
+}
+function marker(latlng,content,cls){return L.marker(latlng,{icon:L.divIcon({className:'tg-native-pin',html:'<span class="pin '+cls+'">'+esc(content)+'</span>',iconSize:[88,28],iconAnchor:[44,14]})});}
+function loadMap(){
+ if(!window.L){$('map-note').textContent='Mapa indisponível. A lista de ofertas continua funcional.';return;}
+ try{map=L.map('map',{preferCanvas:false,zoomAnimation:false,markerZoomAnimation:false}).setView([-15.5,-52],4);
+ tileLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Cartografia © Esri',maxZoom:14});tileLayer.on('tileerror',()=>{if($('map-note')&&!routeType)$('map-note').textContent='Cartografia temporariamente indisponível. Ofertas e corredores continuam operacionais.';});tileLayer.addTo(map);pins=L.layerGroup().addTo(map);routeLayer=L.layerGroup().addTo(map);drawPins();}catch(e){$('map-note').textContent='Não foi possível inicializar o mapa. Use a lista de ofertas.';map=null;}
+}
+function drawPins(){
+ if(!pins||!map)return;pins.clearLayers();
+ for(const o of engine.current().offers_exw){marker(o.coordinates,'R$ '+fmt(o.price_brl_saca,2),tab==='exw'&&String(o.id)===selected?'active':'').bindTooltip(esc(o.city+' / '+o.uf+' · '+ton(o.volume_t))).on('click',()=>{tab='exw';selected=String(o.id);chosenPort='';clearRoute();renderPanel();drawPins();}).addTo(pins);}
+ for(const p of engine.ports){const xy=portCoords[p.key];if(xy)marker(xy,p.label,'port').bindTooltip(esc(p.label+' · '+basis(engine.current().basis_porto[p.key]))).addTo(pins);}
+}
+function clearRoute(){routeVersion++;if(routeReq){routeReq.abort();routeReq=null;}if(routeLayer)routeLayer.clearLayers();routeType='';if($('map-note'))$('map-note').textContent='Selecione uma origem e um corredor para visualizar a rota. Tarifas são simuladas.';}
+async function showRoute(o,p){
+ clearRoute();if(!map||!routeLayer||!portCoords[p])return;
+ const version=routeVersion,from=o.coordinates,to=portCoords[p];routeType='reference';
+ L.polyline([from,to],{color:'#d38b27',weight:3,dashArray:'7 7'}).addTo(routeLayer);map.fitBounds(L.latLngBounds([from,to]),{padding:[34,34],animate:false,maxZoom:8});
+ $('map-note').textContent='Ligação geográfica ilustrativa · consultando rota rodoviária…';
+ const c=new AbortController();routeReq=c;const timeout=setTimeout(()=>c.abort(),7000);
+ try{const url='https://router.project-osrm.org/route/v1/driving/'+from[1]+','+from[0]+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson&steps=false';const res=await fetch(url,{signal:c.signal});if(!res.ok)throw Error('route');const v=await res.json();const r=v.routes?.[0];if(!r?.geometry||!Number.isFinite(r.distance))throw Error('route');if(version!==routeVersion||!routeLayer)return;routeLayer.clearLayers();const line=L.geoJSON(r.geometry,{style:{color:'#d38b27',weight:4}}).addTo(routeLayer);map.fitBounds(line.getBounds(),{padding:[34,34],animate:false,maxZoom:8});routeType='road';$('map-note').textContent='Rota rodoviária de referência · '+fmt(r.distance/1000)+' km (OSRM). A tarifa do jogo não depende dessa distância.';
+ }catch(e){if(version===routeVersion&&$('map-note'))$('map-note').textContent='Rota rodoviária indisponível. Linha tracejada é ligação ilustrativa, não distância rodoviária.';}finally{clearTimeout(timeout);if(routeReq===c)routeReq=null;}
+}
+function renderMarket(){
+ const r=engine.current(),b=engine.book(),a=engine.accounting();$('market-metrics').innerHTML=metric('Chicago',fmt(r.cbot_cent_bu,0)+' c/bu')+metric('USDBRL',fmt(r.usd,4))+metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Exposição líquida',b.positionLabel)+metric('Resultado + MTM físico',usd(a.economicPnl));$('headline').textContent=r.headline;$('news').textContent=r.news;
+ $('ports').innerHTML='<h3>Corredores de exportação</h3>'+table(['Porto','Basis FOB','Originado','Estoque aberto'],engine.ports.map(p=>[p.label,basis(r.basis_porto[p.key]),ton(b.portVolumes[p.key]),ton(b.portOpenVolumes[p.key])]));
+ updateStatus();
+}
+function currentOffer(){const r=engine.current(),rows=tab==='exw'?r.offers_exw:tab==='ocean'?r.ocean_freight:r.china_offers;return rows.find(o=>String(o.id)===selected);}
+function offerPanel(){
+ const r=engine.current(),s=engine.state,rows=tab==='exw'?r.offers_exw:tab==='ocean'?r.ocean_freight:r.china_offers,confirmed=s.confirmed[tab][s.round],o=currentOffer();
+ let h='<h2>'+esc(tabs.find(x=>x[0]===tab)[1])+'</h2><p class="muted">'+esc(guides[tab])+'</p>';
+ h+=rows.map(v=>'<button class="offer '+(String(v.id)===selected?'active':'')+'" type="button" data-act="select" data-id="'+esc(v.id)+'"><span>'+esc(tab==='exw'?v.city+'/'+v.uf:v.label)+'</span><b>'+esc(tab==='exw'?'R$ '+fmt(v.price_brl_saca,2)+'/sc':tab==='ocean'?usd(v.usd_t)+'/t':basis(v.basis_cent_bu))+'</b><small>'+esc(tab==='exw'?ton(v.volume_t)+' · '+v.label:tab==='ocean'?ton(v.capacity_t)+' · '+v.allowed_ports.map(portName).join(' / '):ton(v.volume_t)+' · '+v.destination)+'</small></button>').join('');
+ if(confirmed)return h+'<div class="guide">Contrato firme nesta rodada: '+esc(confirmed.label)+'. Não é possível substituir ou descartar.</div>';
+ if(!o)return h;
+ h+='<div class="guide"><b>'+esc(o.label)+'</b></div>';
+ if(tab==='exw'){
+ const eligible=engine.ports.filter(p=>Number.isFinite(o.inland_by_corridor[p.key])&&o.inland_by_corridor[p.key]>0);
+ h+=table(['Corredor','Frete interno/t','FOB/t','Basis FOB'],eligible.map(p=>{const c=engine.cost(o,p.key);return [p.label,usd(c.inlandUsdT),usd(c.fobUsdT),basis(c.originBasis)]}));
+ h+='<label class="field">Corredor<select id="port">'+options(eligible.map(p=>[p.key,p.label]))+'</select></label><div id="quote"></div>';
+ }else if(tab==='ocean'){
+ const eligible=engine.allowedPorts(o).filter(p=>!s.freightPlansByPort[p]);h+=row('Capacidade',ton(o.capacity_t))+row('Custo total contratado',usd(o.usd_t*o.capacity_t))+row('Demurrage por rodada',usd(o.demurrage_usd_round))+row('Janela','Rodada '+s.round);
+ h+='<label class="field">Porto<select id="port">'+options(eligible.map(p=>[p,portName(p)]))+'</select></label><div id="quote"></div><label class="field">Vincular venda (opcional)<select id="bid">'+options(Object.entries(s.confirmed.china).filter(([k,b])=>b.status==='OPEN'&&!b.linkedFreightPort).map(([k,b])=>[k,'R'+k+' · '+b.label]),'Vincular depois')+'</select></label>';
+ }else h+=row('Preço CFR equivalente',usd(engine.salePrice(o))+'/t')+row('Receita contratual',usd(engine.salePrice(o)*o.volume_t))+row('Multa se não executada',usd(data.rules.penalties.sale_cancel_no_full_ship_usd))+'<p class="warning">Receita só é reconhecida na conclusão de um navio vinculado.</p>';
+ h+='<div class="actions">'+button('commit','Confirmar contrato','primary')+button('discard','Descartar oferta')+'</div>';return h;
+}
+function bookPanel(){
+ const s=engine.state,b=engine.book(),a=engine.accounting();
+ return '<h2>Book comercial</h2><div class="metrics">'+metric('Comprado',ton(b.originVol))+metric('Vendido contratado',ton(b.soldVol))+metric('Navios concluídos',b.completeFlowCount)+metric('Fretes vinculados',b.freightLinkedCount)+metric('Vendas pendentes',ton(b.openSaleVolume))+metric('Carregado não liquidado',ton(b.loadedPendingT))+'</div><h3>Compras firmes</h3>'+table(['R','Origem','Porto','Volume','FOB/t'],Object.entries(s.confirmed.exw).map(([k,v])=>[k,v.city+'/'+v.uf,portName(v.corredor),ton(v.volume_t),usd(v.cost_usd_t)]))+'<h3>Vendas CFR</h3>'+table(['R','BID','Volume','Preço/t','Porto','Status'],Object.entries(s.confirmed.china).map(([k,v])=>[k,v.label,ton(v.volume_t),usd(v.price_usd_t),v.linkedFreightPort?portName(v.linkedFreightPort):'Sem vínculo',v.status==='EXECUTED'?'Executada':v.status==='LOADING'?'Carregando':'Pendente']))+'<h3>Fretes</h3>'+table(['Porto','Carregado','Janela','BID','Demurrage','Status'],Object.values(s.freightPlansByPort).map(p=>[portName(p.port),ton(p.shipped_t),'R'+p.targetRound,p.linkedBidRound?'R'+p.linkedBidRound:'Sem BID',usd(p.demurrageAcc),p.shipComplete?'Executado':p.shipped_t?'Carregando':'Pendente']))+'<h3>Vincular BID a frete</h3><label class="field">Frete<select id="link-port">'+options(Object.values(s.freightPlansByPort).filter(p=>!p.linkedBidRound&&!p.shipComplete).map(p=>[p.port,portName(p.port)]))+'</select></label><label class="field">Venda<select id="link-bid">'+options(Object.entries(s.confirmed.china).filter(([k,v])=>v.status==='OPEN'&&!v.linkedFreightPort).map(([k,v])=>[k,'R'+k+' · '+v.label]))+'</select></label>'+button('link','Confirmar vínculo','primary')+'<h3>Boletas de operações executadas</h3>'+Object.values(s.freightPlansByPort).filter(p=>p.shipComplete).map(p=>'<details><summary>'+esc(portName(p.port)+' · R'+p.shippedRound+' · '+ton(p.shipped_t))+'</summary>'+table(['Lote','Volume','Custo FOB'],p.allocations.map(x=>['R'+x.roundBought,ton(x.volume_t),usd(x.cost_usd)]))+row('Venda CFR',usd(s.confirmed.china[p.linkedBidRound].price_usd_t*p.capacity_t))+row('Marítimo',usd(p.usd_t*p.capacity_t))+row('Demurrage',usd(p.demurrageAcc))+row('Resultado',usd(s.confirmed.china[p.linkedBidRound].price_usd_t*p.capacity_t-p.shipCostUsd-p.usd_t*p.capacity_t-p.demurrageAcc))+'</details>').join('');
+}
+function pnlPanel(){const a=engine.accounting();return '<h2>Resultado e exposição física</h2><div class="metrics">'+metric('Resultado contabilizado',usd(a.realizedPnl))+metric('MTM físico',usd(a.inventoryMtm))+metric('Resultado + MTM físico',usd(a.economicPnl))+'</div>'+row('Receita reconhecida',usd(a.revenue))+row('Custo FOB executado',usd(a.soy))+row('Frete executado',usd(a.oceanExecuted))+row('Frete comprometido',usd(a.oceanCommitted))+row('Demurrage',usd(a.demurrage))+row('Estoque ao custo',usd(a.inventoryCost))+row('Estoque a mercado',usd(a.inventoryValue))+table(['Lote','Porto','Volume aberto','Basis compra','Basis porto','MTM físico'],engine.mtm().map(x=>['R'+x.roundBought,portName(x.port),ton(x.open_t),basis(x.originBasis),basis(x.marketBasis),usd(x.mtmUsd)]))+'<p class="muted">MTM físico ao FOB indicativo; não inclui hedge, contratos de venda/frete em aberto, impostos ou financiamento. Não é DRE real.</p>';}
+function renderPanel(){
+ if(phase!=='game')return;
+ const r=engine.current(),rs=data.scenarios.find(s=>s.id===engine.state.scenarioId).rounds.slice(0,engine.state.round);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+ $('panel').innerHTML=tab==='market'?'<h2>Leitura de mercado</h2><p>'+esc(r.news)+'</p><div class="guide">'+esc(r.decision_prompt)+'</div>'+chart(rs,'cbot_cent_bu','Chicago (c/bu)',0)+chart(rs,'usd','USDBRL',2)+button('tab','Comparar ofertas','primary','data-tab="exw"'):['exw','ocean','china'].includes(tab)?offerPanel():tab==='book'?bookPanel():pnlPanel();
+ if($('port')&&chosenPort){$('port').value=chosenPort;quote();}
+ $('notice').textContent='';
+}
+function quote(){const p=$('port')?.value,o=currentOffer(),q=$('quote');if(!q||!o)return;if(!p){q.innerHTML='';return;}if(tab==='exw'){const c=engine.cost(o,p);q.innerHTML=row('Soja interior/t',usd(c.exwUsdT))+row('Frete interno/t',usd(c.inlandUsdT))+row('Fobbing/t',usd(c.fobbingUsdT))+row('FOB equivalente/t',usd(c.fobUsdT))+row('Basis FOB',basis(c.originBasis));}else{const b=engine.book();q.innerHTML=row('Estoque não liquidado no porto',ton(b.portOpenVolumes[p]))+'<p class="muted">Verifique lastro e disponibilidade antes de contratar.</p>';}}
+function updateStatus(){if(phase!=='game')return;const left=timed?Math.max(0,Math.ceil((deadline-Date.now())/1000)):0;status('Rodada '+engine.state.round+' / '+data.rules.rounds+' · '+(timed?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Tempo livre'));}
+function startClock(){stopTimer();deadline=Date.now()+data.rules.time_per_round_s*1000;updateStatus();if(timed)timer=setInterval(()=>{if(phase!=='game')return;updateStatus();if(Date.now()>=deadline){closeDialog();finishRound();}},250);}
+function start(t){timed=!!t&&data.rules.time_control_enabled;engine=TGCommercial.createScenarioEngine(data);phase='game';tab='market';selected=null;chosenPort='';advancing=false;shell();loadMap();renderMarket();renderPanel();startClock();}
+function refresh(){renderMarket();renderPanel();drawPins();}
+function commit(){const o=currentOffer(),p=$('port')?.value,bid=$('bid')?.value,r=engine.state.round,kind=tab;if(!o)throw Error('Selecione uma oferta.');if(kind!=='china'&&!p)throw Error('Selecione o porto.');ask('Confirmar contrato firme?',kind==='exw'?'Compra de '+ton(o.volume_t)+' em '+portName(p)+'. Não poderá ser desfeita.':kind==='ocean'?'Frete de '+ton(o.capacity_t)+' em '+portName(p)+', janela R'+r+'. Não poderá ser desfeito.':'Venda de '+ton(o.volume_t)+' para '+o.destination+'. Não poderá ser desfeita.',()=>{if(phase!=='game'||engine.state.round!==r)throw Error('A rodada já foi encerrada.');if(kind==='exw')engine.buy(o.id,p);else if(kind==='ocean')engine.contract(o.id,p,r,bid);else engine.sell(o.id);selected=null;chosenPort='';clearRoute();refresh();});}
+function confirmRound(){
+ const s=engine.state,b=engine.book(),a=engine.accounting(),r=s.round;
+ openDialog('Fechar rodada '+r, row('Compra',s.confirmed.exw[r]?.label||'Não realizada')+row('Venda',s.confirmed.china[r]?.label||'Não realizada')+row('Frete',s.confirmed.ocean[r]?.label||'Não realizado')+row('Estoque não liquidado',ton(b.inventoryVolume))+row('Vendas pendentes',ton(b.openSaleVolume))+row('Demurrage acumulado',usd(a.demurrage))+'<p class="muted">O fechamento processará a carga por porto. Não operar também é válido.</p>',button('dialog-close','Revisar')+button('finish-round','Confirmar e avançar','primary'));
+}
+function finishRound(){
+ if(phase!=='game'||advancing)return;advancing=true;stopTimer();closeDialog();clearRoute();try{const finished=engine.advance();lastReport=engine.state.roundReports.at(-1);phase='feedback';status('Rodada '+lastReport.round+' concluída · tempo pausado');
+ const b=lastReport.book,a=lastReport.accounting,events=lastReport.events;
+ openDialog('Fechamento · rodada '+lastReport.round,'<div class="metrics">'+metric('Navios executados (acum.)',b.completeFlowCount)+metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Resultado contabilizado',usd(a.realizedPnl))+metric('Demurrage acumulado',usd(a.demurrage))+'</div>'+table(['Evento','Porto','Volume / custo'],events.map(e=>[{purchase:'Compra',sale:'Venda',freight:'Frete',link:'Vínculo',loading:'Carregamento',execution:'Execução',demurrage:'Demurrage'}[e.type]||e.type,e.port?portName(e.port):'—',e.volume_t?ton(e.volume_t):e.cost_usd!=null?usd(e.cost_usd):'—']))+'<div class="guide">'+esc(b.openSaleVolume>b.inventoryVolume?'Há vendas pendentes superiores ao estoque total. Revise a exposição e os corredores.':b.loadedPendingT?'Há carga parcial sem receita reconhecida. Complete o navio no porto vinculado.':events.length?'Revise as decisões, os custos e a posição por porto antes de contratar novos volumes.':'Nenhuma operação registrada nesta rodada. Avalie o contexto antes de operar.')+'</div>',button('continue-round',finished?'Ver resultado final':'Iniciar rodada '+engine.state.round,'primary'));
+ }catch(e){phase='game';advancing=false;notice(e.message);startClock();}}
+dialog.addEventListener('cancel',e=>{if(phase==='feedback')e.preventDefault();});
+function continueRound(){if(phase!=='feedback')return;closeDialog();advancing=false;if(engine.state.finished){result();return;}phase='game';tab='market';selected=null;chosenPort='';if(map)map.setView([-15.5,-52],4,{animate:false});refresh();startClock();}
+function result(){
+ phase='result';stopTimer();clearRoute();if(map){map.stop();map.remove();map=null;pins=null;routeLayer=null;}
+ status('Partida encerrada');const f=engine.final(),a=f.out.total,sc=TGAcademy.score(engine,data);
+ app.innerHTML='<section class="result"><div class="eyebrow">RESULTADO FINAL / INICIANTE</div><h1>'+esc(usd(a.economicPnl))+'</h1><p class="muted">Resultado contabilizado + MTM físico residual</p><div class="metrics">'+metric('Receita',usd(a.revenue))+metric('Custo FOB',usd(a.soy))+metric('Marítimo total',usd(a.ocean))+metric('Demurrage',usd(a.demurrage))+metric('Multas',usd(a.penalties))+metric('Resultado contabilizado',usd(a.realizedPnl))+metric('MTM físico',usd(a.inventoryMtm))+metric('Estoque residual',ton(a.inventoryVolume))+metric('Volume executado',ton(a.executedVolume))+'</div><div class="result-card"><h2>Diagnóstico</h2><p>'+esc(f.text.insight)+'</p><h2>Scorecard · '+(sc.evaluated?sc.total+'/100':'Sem nota')+'</h2><p class="muted">'+esc(sc.note)+'</p>'+sc.parts.map(p=>'<div class="score-row">'+row(p.name,sc.evaluated?fmt(p.value,1)+' / '+p.max:'—')+'<div class="progress"><i style="width:'+p.value/p.max*100+'%"></i></div><small>'+esc(p.detail)+'</small></div>').join('')+'</div><div class="result-card"><h2>Operações por porto</h2>'+table(['Porto','Status','Carga','Receita','FOB','Marítimo','Demurrage','Multas','P&L'],f.negotiations.map(n=>[n.portLabel,n.status==='EXECUTED'?'Executada':n.status==='CANCELLED'?'Cancelada':n.status,ton(n.shipped_t),usd(n.revenue),usd(n.soyCost),usd(n.oceanCost),usd(n.demurrageCost),usd(n.penalties),usd(n.pnl)]))+'<h3>Vendas sem frete</h3>'+table(['Rodada','Volume','Multa'],f.unlinkedSales.map(x=>['R'+x.round,ton(x.volume_t),usd(x.penalty)]))+'<h3>Estoque residual</h3>'+table(['Lote','Porto','Volume','Custo','MTM'],f.inventory.map(x=>['R'+x.roundBought,portName(x.port),ton(x.open_t),usd(x.bookValueUsd),usd(x.mtmUsd)]))+'</div><div class="result-card"><h2>Histórico de fechamento</h2>'+table(['Rodada','Executado acum.','Estoque','P&L contabilizado','MTM físico'],f.roundReports.map(r=>['R'+r.round,ton(r.accounting.executedVolume),ton(r.accounting.inventoryVolume),usd(r.accounting.realizedPnl),usd(r.accounting.inventoryMtm)]))+'<p class="muted">Pesos calibrados em simulações, ainda sujeitos à validação pedagógica. Valores simulados; sem hedge, financiamento ou impostos. A nota não desbloqueia a Campanha.</p></div><div class="actions">'+button('setup','Nova partida','primary')+button('academy-start','Rever tutorial')+'<a class="btn" href="./#cenarios">Voltar aos modos</a></div></section>';
+}
+function showGlossary(){openDialog('Glossário comercial','<label class="field">Buscar conceito<input id="glossary-search" placeholder="Ex.: basis"></label><div id="glossary-list"></div>',button('dialog-close','Fechar'));const draw=()=>{const q=$('glossary-search').value.toLocaleLowerCase('pt-BR');$('glossary-list').innerHTML=glossary.filter(x=>x.join(' ').toLocaleLowerCase('pt-BR').includes(q)).map(x=>'<h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p>').join('')||'<p>Nenhum termo encontrado.</p>';};$('glossary-search').oninput=draw;draw();}
+function act(b){const a=b.dataset.act;
+ if(a==='dialog-close'){closeDialog();return;}
+ if(a==='glossary'){showGlossary();return;}
+ if(a==='academy-start'){renderLesson();return;}
+ if(a==='setup'){renderSetup();return;}
+ if(a==='start-free'||a==='start-timed'){start(a==='start-timed');return;}
+ if(phase==='academy'){
+  if(a==='lesson-nav'){lessonIndex=Number(b.dataset.index);renderLesson();}
+  if(a==='lesson-prev'){lessonIndex=Math.max(0,lessonIndex-1);renderLesson();}
+  if(a==='lesson-next'){if(lessonIndex===7)renderSetup();else{lessonIndex++;renderLesson();}}
+  if(a==='choose'){choices[lessonIndex]=b.dataset.value;renderLesson();}
+  if(a==='check'){const l=lessons[lessonIndex],value=l.type==='number'?$('lesson-answer').value:choices[lessonIndex];choices[lessonIndex]=value;answers[lessonIndex]=TGAcademy.check(l,value);feedback[lessonIndex]=answers[lessonIndex]?'Correto. '+l.formula:'Revise o cálculo ou selecione outra resposta.';renderLesson();}
+  if(a==='hint'){const l=lessons[lessonIndex];if($('lesson-answer'))choices[lessonIndex]=$('lesson-answer').value;feedback[lessonIndex]=l.formula||'Siga os passos.';renderLesson();}
+  if(a==='practice'){practice.step();answers[7]=practice.index===3;feedback[7]=answers[7]?'Navio concluído. O treinamento não alterou a partida.':'Passo concluído.';renderLesson();}
+  if(a==='practice-reset'){practice=TGAcademy.practice(academyData);answers[7]=false;feedback[7]='';renderLesson();}
+  return;
+ }
+ if(a==='continue-round'){continueRound();return;}
+ if(phase!=='game')return;
+ if(a==='tab'){tab=b.dataset.tab;selected=null;chosenPort='';clearRoute();refresh();}
+ if(a==='select'){selected=b.dataset.id;chosenPort='';clearRoute();renderPanel();drawPins();}
+ if(a==='discard'){selected=null;chosenPort='';clearRoute();refresh();}
+ if(a==='guide')openDialog('Guia · '+tabs.find(x=>x[0]===tab)[1],'<p>'+esc(guides[tab])+'</p><p class="muted">'+esc(engine.current().decision_prompt)+'</p>',button('glossary','Glossário')+button('dialog-close','Fechar'));
+ if(a==='commit')commit();
+ if(a==='link'){const p=$('link-port').value,bid=$('link-bid').value;if(!p||!bid)throw Error('Selecione frete e BID.');const r=engine.state.round;ask('Confirmar vínculo?','O frete e a venda ficarão associados ao porto escolhido.',()=>{if(phase!=='game'||engine.state.round!==r)throw Error('Rodada encerrada.');engine.link(p,bid);refresh();});}
+ if(a==='advance')confirmRound();
+ if(a==='finish-round')finishRound();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;try{act(b)}catch(err){notice(err.message);}});
+app.addEventListener('change',e=>{if(phase==='game'&&e.target.id==='port'){try{chosenPort=e.target.value;quote();if(tab==='exw'){if(chosenPort)showRoute(currentOffer(),chosenPort);else clearRoute();}}catch(err){notice(err.message);}}});
+app.addEventListener('input',e=>{if(phase==='academy'&&e.target.id==='lesson-answer')choices[lessonIndex]=e.target.value;});
+(async()=>{try{const r=await fetch('./data/guided/gameData.json',{cache:'no-store'});if(!r.ok)throw Error('Dados indisponíveis');academyData=await r.json();TGCommercial.validate(academyData);data=academyData;preview=new URLSearchParams(location.search).get('preview')==='admin';if(preview){const raw=sessionStorage.getItem('tg_guided_admin_preview_v1');if(!raw)throw Error('Prévia não encontrada. Abra pelo editor Admin.');data=JSON.parse(raw);TGGuidedAdmin.validateDraft(data,academyData);$('exit').textContent='Voltar ao Admin';}lessons=TGAcademy.lessons(academyData);practice=TGAcademy.practice(academyData);renderWelcome();}catch(e){phase='error';app.innerHTML='<section class="welcome"><h1>Não foi possível iniciar</h1><p>'+esc(e.message)+'</p><a href="./#cenarios">Voltar aos modos</a></section>';}})();
+})();

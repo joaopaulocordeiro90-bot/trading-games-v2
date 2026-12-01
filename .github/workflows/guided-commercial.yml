@@ -1,0 +1,31 @@
+name: Guided commercial audit
+on:
+  push:
+    branches: ['refactor/guided-data-commercial-engine', 'main']
+  pull_request:
+    branches: ['main']
+jobs:
+  commercial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check commercial-engine.js && node --check guided-academy.js && node --check guided.js && node --check scenarios.js && node --check guided-admin.js && node --check guided-admin-model.js
+      - run: node --test tests/guided-commercial.test.cjs tests/guided-academy.test.cjs tests/guided-admin.test.cjs
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/guided-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guided-browser-screens
+          path: guided-*.png
