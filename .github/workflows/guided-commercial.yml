@@ -1,7 +1,7 @@
 name: Guided commercial audit
 on:
   push:
-    branches: ['refactor/guided-data-commercial-engine', 'refactor/guided-campaign-layout', 'refactor/guided-global-map', 'refactor/guided-market-intelligence', 'refactor/guided-campaign-standards', 'refactor/guided-brl-reference', 'refactor/guided-calibrated-scenario', 'refactor/guided-multimodal', 'refactor/guided-progression', 'main']
+    branches: ['refactor/guided-data-commercial-engine', 'refactor/guided-campaign-layout', 'refactor/guided-global-map', 'refactor/guided-market-intelligence', 'refactor/guided-campaign-standards', 'refactor/guided-brl-reference', 'refactor/guided-calibrated-scenario', 'refactor/guided-multimodal', 'refactor/guided-progression', 'fix/guided-final-audit', 'main']
   pull_request:
     branches: ['main']
 jobs:
@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check commercial-engine.js && node --check guided-academy.js && node --check guided.js && node --check scenarios.js && node --check guided-admin.js && node --check guided-admin-model.js && node --check guided-intelligence.js && node --check guided-standards.js && node --check guided-progress.js
-      - run: node --test tests/guided-commercial.test.cjs tests/guided-academy.test.cjs tests/guided-admin.test.cjs tests/guided-intelligence.test.cjs tests/guided-standards.test.cjs tests/guided-brl-reference.test.cjs tests/guided-calibrated.test.cjs tests/guided-multimodal.test.cjs tests/guided-progress.test.cjs
+      - run: node --test tests/guided-commercial.test.cjs tests/guided-academy.test.cjs tests/guided-admin.test.cjs tests/guided-intelligence.test.cjs tests/guided-standards.test.cjs tests/guided-brl-reference.test.cjs tests/guided-calibrated.test.cjs tests/guided-multimodal.test.cjs tests/guided-progress.test.cjs tests/guided-final-audit.test.cjs
   browser:
     runs-on: ubuntu-latest
     steps:
