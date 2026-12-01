@@ -29,16 +29,19 @@ function score(engine,data){
  const sold=b.soldVol,capacity=b.freightTotalVol,executed=a.executedVolume,committed=Math.max(sold,capacity,volume);
  const completed=Object.values(st.freightPlansByPort).filter(p=>p.shipComplete),all=Object.values(st.freightPlansByPort);
  const onTime=completed.filter(p=>p.shippedRound<=p.targetRound).length;
- const marginRatio=a.revenue>0?clamp(a.realizedPnl/a.revenue/.05):0;
+ const marginRatio=a.revenue>0?clamp(a.realizedPnl/a.revenue/.08):0;
+ const residual=a.inventoryVolume+Math.max(0,sold-executed)+Math.max(0,capacity-executed);
+ const peakShort=Math.max(0,...st.roundReports.map(r=>Math.max(0,-r.book.netVol)));
+ const risk=committed?clamp(1-residual/committed)*clamp(1-.25*peakShort/committed):0;
  const parts=[
  {name:'Qualidade da originação',max:25,value:volume?25*weighted/volume:0,detail:'Competitividade do FOB contratado frente às ofertas da mesma rodada e porto, ponderada por volume.'},
- {name:'Margem comercial',max:25,value:25*marginRatio,detail:'Margem contabilizada sobre receita: 5% ou mais atinge o teto; margem negativa não pontua.'},
- {name:'Gestão de risco',max:20,value:committed?20*clamp(1-(a.inventoryVolume+sold-executed)/committed):0,detail:'Exposição residual e vendas não executadas reduzem a nota.'},
+ {name:'Margem comercial',max:25,value:25*marginRatio,detail:'Margem contabilizada sobre receita: 8% ou mais atinge o teto; margem negativa não pontua.'},
+ {name:'Gestão de risco',max:20,value:20*risk,detail:'Estoque residual, vendas e fretes não executados reduzem a nota; exposição short máxima nos fechamentos também reduz a pontuação.'},
  {name:'Execução logística',max:15,value:capacity?15*clamp(executed/capacity):0,detail:'Proporção da capacidade contratada efetivamente executada.'},
  {name:'Disciplina operacional',max:15,value:all.length?15*(.5*completed.length/all.length+.5*onTime/all.length):0,detail:'Conclusão dos navios e cumprimento da janela.'}
  ];for(const p of parts)p.value=Math.round(p.value*10)/10;
  const evaluated=!!(volume||sold||capacity);
- return {evaluated,total:evaluated?Math.round(sum(parts,p=>p.value)):null,parts,provisional:true,note:evaluated?'Pesos e referência de margem provisórios; não constituem aprovação ou ranking oficial.':'Sem operações: não há desempenho comercial suficiente para atribuir nota.'};
+ return {evaluated,total:evaluated?Math.round(sum(parts,p=>p.value)):null,parts,provisional:true,note:evaluated?'Pesos e referência de margem calibrados em casos simulados; sujeitos à validação pedagógica. Não constituem aprovação ou ranking oficial.':'Sem operações: não há desempenho comercial suficiente para atribuir nota.'};
 }
 root.TGAcademy={lessons,check,parseNumber,practice,score};
 })(typeof window!=='undefined'?window:globalThis);

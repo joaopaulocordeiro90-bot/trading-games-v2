@@ -12,33 +12,343 @@ const options=(rs,first='Selecione…')=>'<option value="">'+esc(first)+'</optio
 const tabs=[['market','Mercado'],['exw','Originação'],['ocean','Marítimo'],['china','Venda CFR'],['book','Book'],['mtm','MTM / P&L']];
 const portCoords={barcarena:[-1.535,-48.746],itaqui:[-2.567,-44.37],santos:[-23.954,-46.309],paranagua:[-25.503,-48.518],riogrande:[-32.034,-52.102]};
 const glossary=[
-['EXW','Preço na origem; comprador assume a logística definida na simulação.'],
-['FOB','Preço equivalente no porto de embarque; neste jogo: EXW convertido + rodoviário + fobbing.'],
-['CFR','Preço incluindo custo da mercadoria e frete marítimo até o destino; não inclui seguro contratado pelo vendedor como no CIF.'],
-['Basis','Diferencial em relação à referência de Chicago, em c/bu.'],
-['CBOT','Referência de futuros de Chicago utilizada na formação do preço.'],
-['Flat price','Preço absoluto: Chicago + basis, na mesma unidade.'],
-['Replacement','Custo equivalente para recompor a mercadoria em uma localização comercial.'],
-['Fobbing','Custos portuários simplificados; nesta simulação, US$ 11/t.'],
-['BID','Indicação de compra do cliente; ao confirmar, torna-se venda firme do trader na simulação.'],
-['Demurrage','Custo de atraso; aqui é cobrado por rodada posterior à janela se o navio permanece incompleto.'],
-['FIFO','Primeiro lote comprado, primeiro utilizado, segregado por porto.'],
-['Long / Short','Exposição líquida em volume: estoque não liquidado menos vendas pendentes. Não é posição de futuros.'],
-['MTM','Marcação do estoque não liquidado ao FOB de referência. Não inclui hedge ou MTM dos contratos de venda e frete.'],
-['P&L','Resultado de receitas, custos e penalidades; MTM residual é mostrado separadamente.'],
-['Hedge','Proteção contra variações de preço; não executado neste cenário.'],
-['Washout','Encerramento negociado de compromisso; não disponível durante a partida nesta versão.'],
-['Farmer selling','Ritmo de comercialização do produtor.'],
-['Corredor','Rota comercial de origem a porto; a tarifa simulada não é calculada pelo mapa.']
+ [
+  "ANEC",
+  "Associação Nacional dos Exportadores de Cereais. No mercado, o termo também remete ao padrão contratual muito usado em exportação de grãos."
+ ],
+ [
+  "Arbitragem",
+  "Estratégia de explorar diferenças de preço entre mercados, prazos ou instrumentos para capturar oportunidade econômica."
+ ],
+ [
+  "Armazenagem",
+  "Custo e processo de guardar a commodity até o momento do embarque, venda ou consumo."
+ ],
+ [
+  "Basis",
+  "Diferencial em relação à referência de Chicago, em c/bu."
+ ],
+ [
+  "BID",
+  "Indicação de compra do cliente; ao confirmar, torna-se venda firme do trader na simulação."
+ ],
+ [
+  "Broker",
+  "Intermediário que aproxima compradores e vendedores, ajudando na formação de negócios e informações de mercado."
+ ],
+ [
+  "Câmbio",
+  "Taxa de conversão entre moedas. No jogo, impacta diretamente preços, competitividade e resultado em reais ou dólares."
+ ],
+ [
+  "Carry",
+  "Estratégia ou relação de mercado que compara preços entre vencimentos diferentes, refletindo custo de carregamento no tempo."
+ ],
+ [
+  "CBOT",
+  "Referência de futuros de Chicago utilizada na formação do preço."
+ ],
+ [
+  "CFR",
+  "Preço incluindo custo da mercadoria e frete marítimo até o destino; não inclui seguro contratado pelo vendedor como no CIF."
+ ],
+ [
+  "CIF",
+  "Incoterm Cost, Insurance and Freight. Semelhante ao CFR, mas com seguro contratado pelo vendedor até o destino acordado."
+ ],
+ [
+  "Competitividade",
+  "Capacidade de uma origem ou rota oferecer produto ao destino final com preço atrativo frente a outras opções globais."
+ ],
+ [
+  "Comprador",
+  "Parte que adquire a mercadoria. No jogo, pode ser o comprador interno, exportador ou importador final."
+ ],
+ [
+  "Contrato",
+  "Acordo comercial que define preço, volume, qualidade, prazos e responsabilidades entre as partes."
+ ],
+ [
+  "Corredor",
+  "Rota comercial de origem a porto; a tarifa simulada não é calculada pelo mapa."
+ ],
+ [
+  "Corredor de Exportação",
+  "Fluxo logístico da origem até o porto de embarque. Exemplo: Balsas para Itaqui, Santos ou Barcarena."
+ ],
+ [
+  "CPT",
+  "Incoterm Carriage Paid To. O vendedor paga o transporte até o destino acordado, mas o risco transfere antes, no ponto de entrega ao transportador."
+ ],
+ [
+  "Custo Logístico",
+  "Soma de gastos para tirar o produto da origem e levá-lo ao destino: frete interno, portuário, marítimo e outros encargos."
+ ],
+ [
+  "DAP",
+  "Incoterm Delivered At Place. O vendedor entrega no local de destino acordado, sem desembaraço de importação."
+ ],
+ [
+  "DDP",
+  "Incoterm Delivered Duty Paid. O vendedor assume praticamente todos os custos e riscos até o destino final, inclusive tributos de importação, quando aplicável."
+ ],
+ [
+  "Demanda",
+  "Quantidade que compradores desejam adquirir em determinado nível de preço e condição de entrega."
+ ],
+ [
+  "Demurrage",
+  "Custo de atraso; aqui é cobrado por rodada posterior à janela se o navio permanece incompleto."
+ ],
+ [
+  "Diferencial",
+  "Diferença de preço entre duas origens, portos, janelas ou estruturas comerciais."
+ ],
+ [
+  "Disponível",
+  "Mercado físico de entrega imediata ou muito curta, em contraste com negócios a termo."
+ ],
+ [
+  "Dólar",
+  "Moeda de referência do comércio internacional de grãos. No jogo, afeta formação de preço e margem de exportação."
+ ],
+ [
+  "DPU",
+  "Incoterm Delivered at Place Unloaded. O vendedor entrega a mercadoria descarregada no local combinado."
+ ],
+ [
+  "Embarque",
+  "Processo de carregar a mercadoria para envio ao destino. No jogo, o timing do embarque pode afetar execução e resultado."
+ ],
+ [
+  "Exportação",
+  "Venda da commodity para outro país, normalmente com precificação baseada em bolsa, prêmio e logística."
+ ],
+ [
+  "EXW",
+  "Preço na origem; comprador assume a logística definida na simulação."
+ ],
+ [
+  "Farmer selling",
+  "Ritmo de comercialização do produtor."
+ ],
+ [
+  "FAS",
+  "Incoterm Free Alongside Ship. O vendedor entrega a mercadoria ao lado do navio no porto de embarque."
+ ],
+ [
+  "FCA",
+  "Incoterm Free Carrier. O vendedor entrega a mercadoria a um transportador nomeado pelo comprador em local acordado."
+ ],
+ [
+  "FIFO",
+  "Primeiro lote comprado, primeiro utilizado, segregado por porto."
+ ],
+ [
+  "Flat price",
+  "Preço absoluto: Chicago + basis, na mesma unidade."
+ ],
+ [
+  "Fluxo",
+  "Caminho operacional e financeiro de uma decisão: compra, logística, embarque, venda e liquidação."
+ ],
+ [
+  "FOB",
+  "Preço equivalente no porto de embarque; neste jogo: EXW convertido + rodoviário + fobbing."
+ ],
+ [
+  "Fobbing",
+  "Custos portuários simplificados; nesta simulação, US$ 11/t."
+ ],
+ [
+  "FOSFA",
+  "Federation of Oils, Seeds and Fats Associations. Padrão contratual amplamente usado em óleos, farelos e produtos relacionados."
+ ],
+ [
+  "Frete",
+  "Custo de transporte da mercadoria. No jogo há frete interno e frete marítimo."
+ ],
+ [
+  "Frete Interno",
+  "Transporte da origem até o porto ou ponto logístico interno."
+ ],
+ [
+  "Frete Marítimo",
+  "Transporte internacional do porto de origem até o destino, como a China."
+ ],
+ [
+  "Hedge",
+  "Proteção contra variações de preço; não executado neste cenário."
+ ],
+ [
+  "Importador",
+  "Parte compradora localizada no país de destino, como a China nas operações CFR do jogo."
+ ],
+ [
+  "Incoterms",
+  "Regras internacionais que definem responsabilidades, custos e riscos entre comprador e vendedor no comércio exterior."
+ ],
+ [
+  "Janela de Exportação",
+  "Período em que uma origem ou porto apresenta melhor competitividade e capacidade de embarque."
+ ],
+ [
+  "Liquidação",
+  "Fechamento financeiro de uma operação, consolidando receita, custo e resultado."
+ ],
+ [
+  "Logística",
+  "Conjunto de atividades para movimentar o produto da origem ao destino com eficiência operacional e econômica."
+ ],
+ [
+  "Long / Short",
+  "Exposição líquida em volume: estoque não liquidado menos vendas pendentes. Não é posição de futuros."
+ ],
+ [
+  "Lote",
+  "Volume negociado em uma operação específica."
+ ],
+ [
+  "Margem",
+  "Diferença entre receita e custo total da operação. É um dos principais indicadores de qualidade da decisão comercial."
+ ],
+ [
+  "Mercado Físico",
+  "Negociação da commodity real, com entrega ou retirada física, em oposição ao mercado futuro financeiro."
+ ],
+ [
+  "Mercado Futuro",
+  "Mercado de contratos padronizados negociados em bolsa, usados para precificação, hedge e especulação."
+ ],
+ [
+  "MTM",
+  "Marcação do estoque não liquidado ao FOB de referência. Não inclui hedge ou MTM dos contratos de venda e frete."
+ ],
+ [
+  "Origem",
+  "Local de onde a soja está sendo comprada. No jogo, cada origem tem seu custo, logística e competitividade."
+ ],
+ [
+  "Originação",
+  "Processo de comprar soja na origem, estruturando preço, logística e competitividade para posterior venda."
+ ],
+ [
+  "P&L",
+  "Resultado de receitas, custos e penalidades; MTM residual é mostrado separadamente."
+ ],
+ [
+  "Paranaguá",
+  "Porto de exportação brasileiro. No jogo, pode ser uma das alternativas logísticas dependendo da origem e da viabilidade."
+ ],
+ [
+  "Penalty",
+  "Penalidade aplicada quando alguma obrigação do fluxo não é cumprida conforme a regra do jogo."
+ ],
+ [
+  "Porto",
+  "Ponto logístico de embarque ou descarga. A escolha do porto impacta basis, frete e competitividade."
+ ],
+ [
+  "Posição",
+  "Exposição aberta do jogador após uma compra, venda ou contratação, ainda sujeita a oscilações de mercado."
+ ],
+ [
+  "PPE",
+  "Paridade de Exportação. Preço máximo que um comprador consegue pagar no interior mantendo viabilidade econômica de exportar."
+ ],
+ [
+  "Preço da Saca",
+  "Valor da soja cotado por saca de 60 kg, muito usado no mercado interno brasileiro."
+ ],
+ [
+  "Prêmio",
+  "Componente do preço internacional somado ou subtraído da bolsa para formar o valor negociado no mercado físico/exportação."
+ ],
+ [
+  "Rally",
+  "Movimento forte de alta dos preços em um intervalo relativamente curto."
+ ],
+ [
+  "Receita",
+  "Valor obtido com a venda da mercadoria ou com a liquidação favorável de uma operação."
+ ],
+ [
+  "Replacement",
+  "Custo equivalente para recompor a mercadoria em uma localização comercial."
+ ],
+ [
+  "Rio Grande",
+  "Porto brasileiro de exportação. No jogo, pode ou não ser viável conforme a origem escolhida."
+ ],
+ [
+  "Rodada",
+  "Unidade de tempo do jogo. Cada rodada traz novos parâmetros de mercado, oportunidades e decisões."
+ ],
+ [
+  "Rota",
+  "Caminho logístico escolhido para levar a soja da origem ao porto ou ao destino final."
+ ],
+ [
+  "Saca",
+  "Unidade muito usada no mercado brasileiro de soja. Uma saca equivale a 60 kg."
+ ],
+ [
+  "Santos",
+  "Porto brasileiro de exportação. Em muitas operações, é referência importante de basis e logística."
+ ],
+ [
+  "Spread",
+  "Diferença entre dois preços, vencimentos, mercados ou estruturas comerciais."
+ ],
+ [
+  "Stop",
+  "Nível de proteção ou limite de perda adotado para disciplinar decisões sob volatilidade."
+ ],
+ [
+  "Supply",
+  "Oferta disponível no mercado. Em grãos, depende de safra, logística, farmer selling e competitividade global."
+ ],
+ [
+  "Tempo Livre",
+  "Modo em que a rodada acontece sem cronômetro, deixando o jogador livre para analisar e decidir sem pressão de tempo."
+ ],
+ [
+  "Terminal",
+  "Estrutura portuária ou logística usada para recepção, armazenagem e embarque da mercadoria."
+ ],
+ [
+  "Teto de Compra",
+  "Preço máximo economicamente aceitável para comprar a soja sem destruir a margem da operação."
+ ],
+ [
+  "Trader",
+  "Profissional que compra e vende commodities, buscando margem, arbitragem, proteção de risco e execução eficiente."
+ ],
+ [
+  "Trading House",
+  "Empresa especializada em originação, logística, gestão de risco e comercialização internacional de commodities."
+ ],
+ [
+  "Valuation",
+  "Avaliação econômica da posição ou da operação considerando os parâmetros atuais de mercado."
+ ],
+ [
+  "Volatilidade",
+  "Intensidade das oscilações de preço. Quanto maior a volatilidade, maior a variação potencial de resultado."
+ ],
+ [
+  "Washout",
+  "Encerramento negociado de compromisso; não disponível durante a partida nesta versão."
+ ]
 ];
 const guides={market:'Leia os movimentos de Chicago, câmbio, frete e prêmios antes de assumir risco. Não operar é uma decisão válida.',exw:'Compare o custo FOB, não apenas R$/sc. Escolha uma oferta e um corredor viável. A confirmação é firme.',ocean:'Confira porto, capacidade, estoque e BID. O prazo começa na rodada atual; atrasos geram demurrage.',china:'Uma venda é de 60.000 t. O BID pode ser vinculado depois; venda sem execução será penalizada.',book:'Estoque, venda pendente, frete vinculado e navio executado são estados distintos. Confira por porto.',mtm:'Resultado contabilizado e MTM físico são separados. Não há hedge nem marcação de venda ou frete em aberto.'};
-let data,lessons,lessonIndex=0,answers={},choices={},feedback={},practice,engine,phase='loading',tab='market',selected=null,chosenPort='',routeLayer,pins,map,routeReq,routeVersion=0,tileLayer,routeType='',timer=null,deadline=0,timed=false,advancing=false,lastReport=null,glossaryReturn=null;
+let data,academyData,preview=false,lessons,lessonIndex=0,answers={},choices={},feedback={},practice,engine,phase='loading',tab='market',selected=null,chosenPort='',routeLayer,pins,map,routeReq,routeVersion=0,tileLayer,routeType='',timer=null,deadline=0,timed=false,advancing=false,lastReport=null,glossaryReturn=null;
 const portName=k=>engine?.ports.find(p=>p.key===k)?.label||data?.corridorList.find(p=>p.key===k)?.label||k;
 function theme(){const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('tg_portal_theme_v4',t)}catch(_){}}
 $('theme').onclick=theme;
 $('exit').onclick=()=>{if(phase==='game'||phase==='feedback'){ask('Sair da partida?','O progresso desta partida não será salvo.',()=>location.assign('./#cenarios'));}else location.assign('./#cenarios');};
 document.querySelector('.brand').onclick=e=>{if(phase==='game'||phase==='feedback'){e.preventDefault();$('exit').click();}};
-function status(v){$('top-status').textContent=v;}
+function status(v){$('top-status').textContent=(preview?'PRÉVIA ADMIN · ':'')+v;}
 function stopTimer(){if(timer)clearInterval(timer);timer=null;}
 function closeDialog(){if(dialog.open)dialog.close();}
 function openDialog(title,body,actions){closeDialog();dialog.innerHTML='<h2 id="dialog-title">'+esc(title)+'</h2>'+body+'<div class="footer-actions">'+actions+'</div>';dialog.showModal();}
@@ -57,7 +367,7 @@ function renderLesson(){
  practiceHtml=steps.map((s,i)=>row('Passo '+(i+1),i<practice.index?'Concluído':s)).join('')+'<div class="metrics">'+metric('Originado',ton(b.originVol))+metric('Executado',ton(b.executedVolume))+metric('Resultado contabilizado',usd(a.realizedPnl))+'</div>'+button('practice',practice.index===3?'Prática concluída':'Executar passo '+(practice.index+1),'primary',practice.index===3?'disabled':'')+button('practice-reset','Reiniciar prática');}
  app.innerHTML='<section class="academy"><div class="eyebrow">Academy / etapa '+(lessonIndex+1)+' de '+lessons.length+'</div><div class="academy-nav">'+lessons.map((v,i)=>button('lesson-nav',String(i+1),(i===lessonIndex?'current ':'')+(answers[i]?'done':''),'data-index="'+i+'" aria-label="'+esc(v.title)+'"')).join('')+'</div><div class="progress" role="progressbar" aria-label="Exercícios concluídos" aria-valuenow="'+done+'" aria-valuemax="8"><i style="width:'+done/8*100+'%"></i></div><div class="lesson"><h1>'+esc(l.title)+'</h1><p>'+esc(l.concept)+'</p><section class="exercise"><h2>'+esc(l.question)+'</h2>'+controls+practiceHtml+(l.type==='practice'?'':'<div class="actions">'+button('check','Verificar resposta','primary')+button('hint','Ver fórmula / dica')+'</div>')+'<p id="lesson-feedback" role="status" class="feedback '+(answers[lessonIndex]?'good':'')+'">'+esc(feedback[lessonIndex]||'')+'</p></section><div class="footer-actions">'+button('lesson-prev','Anterior','',lessonIndex===0?'disabled':'')+'<div class="actions">'+button('setup','Pular / ir para jogo')+button('lesson-next',lessonIndex===7?'Configurar partida':'Próxima aula','primary')+'</div></div></div></section>';
 }
-function renderSetup(){phase='setup';status('Configuração da partida');app.innerHTML='<section class="welcome"><div class="panel"><div class="eyebrow">CENÁRIO 01</div><h1>Operação integrada de exportação</h1><p>10 rodadas · 5 portos · contratos de 60.000 t. Uma compra, uma venda e um frete por rodada. Uma contratação por porto durante a partida.</p><div class="guide">No Iniciante, os fretes começam na rodada da contratação. Contratos firmes não podem ser desfeitos; custos de atraso e penalidades são simulados. Você pode decidir não operar.</div><h2>Escolha o ritmo</h2><div class="actions">'+button('start-free','Tempo livre','primary')+button('start-timed','Cronometrado · 10 min/rodada')+'</div><div class="footer-actions">'+button('academy-start','Voltar ao tutorial')+'</div></div></section>';}
+function renderSetup(){phase='setup';status('Configuração da partida');app.innerHTML='<section class="welcome"><div class="panel"><div class="eyebrow">CENÁRIO 01</div><h1>Operação integrada de exportação</h1><p>10 rodadas · 5 portos · contratos de 60.000 t. Uma compra, uma venda e um frete por rodada. Uma contratação por porto durante a partida.</p><div class="guide">No Iniciante, os fretes começam na rodada da contratação. Contratos firmes não podem ser desfeitos; custos de atraso e penalidades são simulados. Você pode decidir não operar.</div><h2>Escolha o ritmo</h2><div class="actions">'+button('start-free','Tempo livre','primary')+button('start-timed','Cronometrado · '+fmt(data.rules.time_per_round_s/60,1).replace(/,0$/,'')+' min/rodada')+'</div><div class="footer-actions">'+button('academy-start','Voltar ao tutorial')+'</div></div></section>';}
 function chart(rs,key,label,d){
  const vals=rs.map(r=>r[key]),mn=Math.min(...vals),mx=Math.max(...vals),x=i=>rs.length===1?24:24+i*272/(rs.length-1),y=v=>mx===mn?48:80-(v-mn)*62/(mx-mn);
  const points=vals.map((v,i)=>x(i)+','+y(v)).join(' ');
@@ -143,7 +453,7 @@ function continueRound(){if(phase!=='feedback')return;closeDialog();advancing=fa
 function result(){
  phase='result';stopTimer();clearRoute();if(map){map.stop();map.remove();map=null;pins=null;routeLayer=null;}
  status('Partida encerrada');const f=engine.final(),a=f.out.total,sc=TGAcademy.score(engine,data);
- app.innerHTML='<section class="result"><div class="eyebrow">RESULTADO FINAL / INICIANTE</div><h1>'+esc(usd(a.economicPnl))+'</h1><p class="muted">Resultado contabilizado + MTM físico residual</p><div class="metrics">'+metric('Receita',usd(a.revenue))+metric('Custo FOB',usd(a.soy))+metric('Marítimo total',usd(a.ocean))+metric('Demurrage',usd(a.demurrage))+metric('Multas',usd(a.penalties))+metric('Resultado contabilizado',usd(a.realizedPnl))+metric('MTM físico',usd(a.inventoryMtm))+metric('Estoque residual',ton(a.inventoryVolume))+metric('Volume executado',ton(a.executedVolume))+'</div><div class="result-card"><h2>Diagnóstico</h2><p>'+esc(f.text.insight)+'</p><h2>Scorecard · '+(sc.evaluated?sc.total+'/100':'Sem nota')+'</h2><p class="muted">'+esc(sc.note)+'</p>'+sc.parts.map(p=>'<div class="score-row">'+row(p.name,sc.evaluated?fmt(p.value,1)+' / '+p.max:'—')+'<div class="progress"><i style="width:'+p.value/p.max*100+'%"></i></div><small>'+esc(p.detail)+'</small></div>').join('')+'</div><div class="result-card"><h2>Operações por porto</h2>'+table(['Porto','Status','Carga','Receita','FOB','Marítimo','Demurrage','Multas','P&L'],f.negotiations.map(n=>[n.portLabel,n.status==='EXECUTED'?'Executada':n.status==='CANCELLED'?'Cancelada':n.status,ton(n.shipped_t),usd(n.revenue),usd(n.soyCost),usd(n.oceanCost),usd(n.demurrageCost),usd(n.penalties),usd(n.pnl)]))+'<h3>Vendas sem frete</h3>'+table(['Rodada','Volume','Multa'],f.unlinkedSales.map(x=>['R'+x.round,ton(x.volume_t),usd(x.penalty)]))+'<h3>Estoque residual</h3>'+table(['Lote','Porto','Volume','Custo','MTM'],f.inventory.map(x=>['R'+x.roundBought,portName(x.port),ton(x.open_t),usd(x.bookValueUsd),usd(x.mtmUsd)]))+'</div><div class="result-card"><h2>Histórico de fechamento</h2>'+table(['Rodada','Executado acum.','Estoque','P&L contabilizado','MTM físico'],f.roundReports.map(r=>['R'+r.round,ton(r.accounting.executedVolume),ton(r.accounting.inventoryVolume),usd(r.accounting.realizedPnl),usd(r.accounting.inventoryMtm)]))+'<p class="muted">Pesos provisórios. Valores simulados; sem hedge, financiamento ou impostos. A nota não desbloqueia a Campanha.</p></div><div class="actions">'+button('setup','Nova partida','primary')+button('academy-start','Rever tutorial')+'<a class="btn" href="./#cenarios">Voltar aos modos</a></div></section>';
+ app.innerHTML='<section class="result"><div class="eyebrow">RESULTADO FINAL / INICIANTE</div><h1>'+esc(usd(a.economicPnl))+'</h1><p class="muted">Resultado contabilizado + MTM físico residual</p><div class="metrics">'+metric('Receita',usd(a.revenue))+metric('Custo FOB',usd(a.soy))+metric('Marítimo total',usd(a.ocean))+metric('Demurrage',usd(a.demurrage))+metric('Multas',usd(a.penalties))+metric('Resultado contabilizado',usd(a.realizedPnl))+metric('MTM físico',usd(a.inventoryMtm))+metric('Estoque residual',ton(a.inventoryVolume))+metric('Volume executado',ton(a.executedVolume))+'</div><div class="result-card"><h2>Diagnóstico</h2><p>'+esc(f.text.insight)+'</p><h2>Scorecard · '+(sc.evaluated?sc.total+'/100':'Sem nota')+'</h2><p class="muted">'+esc(sc.note)+'</p>'+sc.parts.map(p=>'<div class="score-row">'+row(p.name,sc.evaluated?fmt(p.value,1)+' / '+p.max:'—')+'<div class="progress"><i style="width:'+p.value/p.max*100+'%"></i></div><small>'+esc(p.detail)+'</small></div>').join('')+'</div><div class="result-card"><h2>Operações por porto</h2>'+table(['Porto','Status','Carga','Receita','FOB','Marítimo','Demurrage','Multas','P&L'],f.negotiations.map(n=>[n.portLabel,n.status==='EXECUTED'?'Executada':n.status==='CANCELLED'?'Cancelada':n.status,ton(n.shipped_t),usd(n.revenue),usd(n.soyCost),usd(n.oceanCost),usd(n.demurrageCost),usd(n.penalties),usd(n.pnl)]))+'<h3>Vendas sem frete</h3>'+table(['Rodada','Volume','Multa'],f.unlinkedSales.map(x=>['R'+x.round,ton(x.volume_t),usd(x.penalty)]))+'<h3>Estoque residual</h3>'+table(['Lote','Porto','Volume','Custo','MTM'],f.inventory.map(x=>['R'+x.roundBought,portName(x.port),ton(x.open_t),usd(x.bookValueUsd),usd(x.mtmUsd)]))+'</div><div class="result-card"><h2>Histórico de fechamento</h2>'+table(['Rodada','Executado acum.','Estoque','P&L contabilizado','MTM físico'],f.roundReports.map(r=>['R'+r.round,ton(r.accounting.executedVolume),ton(r.accounting.inventoryVolume),usd(r.accounting.realizedPnl),usd(r.accounting.inventoryMtm)]))+'<p class="muted">Pesos calibrados em simulações, ainda sujeitos à validação pedagógica. Valores simulados; sem hedge, financiamento ou impostos. A nota não desbloqueia a Campanha.</p></div><div class="actions">'+button('setup','Nova partida','primary')+button('academy-start','Rever tutorial')+'<a class="btn" href="./#cenarios">Voltar aos modos</a></div></section>';
 }
 function showGlossary(){openDialog('Glossário comercial','<label class="field">Buscar conceito<input id="glossary-search" placeholder="Ex.: basis"></label><div id="glossary-list"></div>',button('dialog-close','Fechar'));const draw=()=>{const q=$('glossary-search').value.toLocaleLowerCase('pt-BR');$('glossary-list').innerHTML=glossary.filter(x=>x.join(' ').toLocaleLowerCase('pt-BR').includes(q)).map(x=>'<h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p>').join('')||'<p>Nenhum termo encontrado.</p>';};$('glossary-search').oninput=draw;draw();}
 function act(b){const a=b.dataset.act;
@@ -160,7 +470,7 @@ function act(b){const a=b.dataset.act;
   if(a==='check'){const l=lessons[lessonIndex],value=l.type==='number'?$('lesson-answer').value:choices[lessonIndex];choices[lessonIndex]=value;answers[lessonIndex]=TGAcademy.check(l,value);feedback[lessonIndex]=answers[lessonIndex]?'Correto. '+l.formula:'Revise o cálculo ou selecione outra resposta.';renderLesson();}
   if(a==='hint'){const l=lessons[lessonIndex];if($('lesson-answer'))choices[lessonIndex]=$('lesson-answer').value;feedback[lessonIndex]=l.formula||'Siga os passos.';renderLesson();}
   if(a==='practice'){practice.step();answers[7]=practice.index===3;feedback[7]=answers[7]?'Navio concluído. O treinamento não alterou a partida.':'Passo concluído.';renderLesson();}
-  if(a==='practice-reset'){practice=TGAcademy.practice(data);answers[7]=false;feedback[7]='';renderLesson();}
+  if(a==='practice-reset'){practice=TGAcademy.practice(academyData);answers[7]=false;feedback[7]='';renderLesson();}
   return;
  }
  if(a==='continue-round'){continueRound();return;}
@@ -177,5 +487,5 @@ function act(b){const a=b.dataset.act;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;try{act(b)}catch(err){notice(err.message);}});
 app.addEventListener('change',e=>{if(phase==='game'&&e.target.id==='port'){try{chosenPort=e.target.value;quote();if(tab==='exw'){if(chosenPort)showRoute(currentOffer(),chosenPort);else clearRoute();}}catch(err){notice(err.message);}}});
 app.addEventListener('input',e=>{if(phase==='academy'&&e.target.id==='lesson-answer')choices[lessonIndex]=e.target.value;});
-(async()=>{try{const r=await fetch('./data/guided/gameData.json',{cache:'no-store'});if(!r.ok)throw Error('Dados indisponíveis');data=await r.json();TGCommercial.validate(data);lessons=TGAcademy.lessons(data);practice=TGAcademy.practice(data);renderWelcome();}catch(e){phase='error';app.innerHTML='<section class="welcome"><h1>Não foi possível iniciar</h1><p>'+esc(e.message)+'</p><a href="./#cenarios">Voltar aos modos</a></section>';}})();
+(async()=>{try{const r=await fetch('./data/guided/gameData.json',{cache:'no-store'});if(!r.ok)throw Error('Dados indisponíveis');academyData=await r.json();TGCommercial.validate(academyData);data=academyData;preview=new URLSearchParams(location.search).get('preview')==='admin';if(preview){const raw=sessionStorage.getItem('tg_guided_admin_preview_v1');if(!raw)throw Error('Prévia não encontrada. Abra pelo editor Admin.');data=JSON.parse(raw);TGCommercial.validate(data);}lessons=TGAcademy.lessons(academyData);practice=TGAcademy.practice(academyData);renderWelcome();}catch(e){phase='error';app.innerHTML='<section class="welcome"><h1>Não foi possível iniciar</h1><p>'+esc(e.message)+'</p><a href="./#cenarios">Voltar aos modos</a></section>';}})();
 })();
