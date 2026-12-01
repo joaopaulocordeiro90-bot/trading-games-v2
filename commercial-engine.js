@@ -8,9 +8,12 @@ const unique=(xs,label)=>assert(new Set(xs.map(x=>String(x.id))).size===xs.lengt
 const fmt=(v,d=2)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=v=>'US$ '+fmt(v);
 const EPS=1e-7;
+function freightUsd(o,p,r,rules){const v=o?.inland_by_corridor?.[p];return v===null||v===undefined?null:rules.inland_freight_currency==='BRL'?v/r.usd:v;}
+function freightBrl(o,p,r,rules){const v=o?.inland_by_corridor?.[p];return v===null||v===undefined?null:rules.inland_freight_currency==='BRL'?v:v*r.usd;}
 function validate(data){
  const rules=data.rules,ports=data.corridorList;
  assert(rules&&Array.isArray(ports)&&ports.length,'Regras/portos ausentes');
+ assert(rules.inland_freight_currency===undefined||['BRL','USD'].includes(rules.inland_freight_currency),'Moeda do frete interno inválida');
  const keys=ports.map(p=>p.key);assert(new Set(keys).size===keys.length,'Portos duplicados');
  const cap=number(rules.ship_sizes_t?.[0],'capacidade',{positive:true});assert(rules.ship_sizes_t.length===1,'Capacidade ambígua');
  number(rules.fobbing_usd_t,'fobbing',{nonnegative:true});
@@ -30,7 +33,7 @@ function validate(data){
    assert(Array.isArray(o.coordinates)&&o.coordinates.length===2&&o.coordinates.every(Number.isFinite)&&Math.abs(o.coordinates[0])<=90&&Math.abs(o.coordinates[1])<=180,'Coordenadas inválidas');
    number(o.price_brl_saca,'EXW',{positive:true});number(o.volume_t,'volume',{positive:true});
    assert(o.inland_by_corridor&&keys.every(k=>Object.hasOwn(o.inland_by_corridor,k)),'Corredores incompletos');
-   for(const k of keys){const v=o.inland_by_corridor[k];if(v!==null){number(v,'frete '+k,{positive:true});assert(v<10000,'Frete inviável cadastrado como válido');}}
+   for(const k of keys){const v=o.inland_by_corridor[k];if(v!==null){number(v,'frete '+k,{positive:true});assert(v<10000&&freightUsd(o,k,r,rules)<10000,'Frete inviável cadastrado como válido');}}
    assert(keys.some(k=>Number.isFinite(o.inland_by_corridor[k])),'Origem sem rota');
   }
   for(const o of r.ocean_freight){number(o.usd_t,'marítimo',{positive:true});number(o.demurrage_usd_round,'demurrage',{nonnegative:true});assert(o.capacity_t===cap&&o.allowed_ports?.length&&o.allowed_ports.every(k=>keys.includes(k)),'Capacidade ou corredor marítimo inválido');}
@@ -47,7 +50,7 @@ function createScenarioEngine(raw,mode='guided',scenarioId){
  const portName=p=>ports.find(x=>x.key===p)?.label||p;
  const byId=(list,id)=>list.find(o=>String(o.id)===String(id));
  const allowedPorts=o=>Array.isArray(o?.allowed_ports)?o.allowed_ports.slice():[];
- const cost=(o,p,r=current())=>{const inland=o?.inland_by_corridor?.[p];assert(Number.isFinite(inland)&&inland>0&&inland<10000,'Corredor indisponível');const exw=o.price_brl_saca/r.saca_to_t/r.usd;const fob=exw+inland+rules.fobbing_usd_t;return {exwUsdT:exw,inlandUsdT:inland,fobbingUsdT:rules.fobbing_usd_t,fobUsdT:fob,originBasis:fob/r.conv_centbu_to_usd_t-r.cbot_cent_bu};};
+ const cost=(o,p,r=current())=>{const inland=freightUsd(o,p,r,rules);assert(Number.isFinite(inland)&&inland>0&&inland<10000,'Corredor indisponível');const exw=o.price_brl_saca/r.saca_to_t/r.usd;const fob=exw+inland+rules.fobbing_usd_t;return {exwUsdT:exw,inlandUsdT:inland,inlandBrlT:freightBrl(o,p,r,rules),fobbingUsdT:rules.fobbing_usd_t,fobUsdT:fob,originBasis:fob/r.conv_centbu_to_usd_t-r.cbot_cent_bu};};
  const originBasis=(o,p)=>cost(o,p).originBasis;
  const salePrice=(o,r=current())=>(r.cbot_cent_bu+o.basis_cent_bu)*r.conv_centbu_to_usd_t;
  const event=(type,details)=>state.events.push({round:state.round,type,...details});
@@ -56,7 +59,7 @@ function createScenarioEngine(raw,mode='guided',scenarioId){
  function buy(id,port){
   active();assert(!state.confirmed.exw[state.round],'Já existe compra confirmada nesta rodada');
   const r=current(),o=byId(r.offers_exw,id);assert(o,'Oferta inválida');const c=cost(o,port,r);
-  const chosen={...o,corredor:port,inland_usd_t_selected:c.inlandUsdT,ref_cambio:r.usd,ref_cbot_cent_bu:r.cbot_cent_bu,cost_usd_t:c.fobUsdT,originBasis:c.originBasis};
+  const chosen={...o,corredor:port,inland_usd_t_selected:c.inlandUsdT,inland_brl_t_selected:c.inlandBrlT,ref_cambio:r.usd,ref_cbot_cent_bu:r.cbot_cent_bu,cost_usd_t:c.fobUsdT,originBasis:c.originBasis};
   state.confirmed.exw[state.round]=chosen;
   state.lots.push({roundBought:state.round,offerId:o.id,label:o.label,port,volume_t:o.volume_t,available_t:o.volume_t,loaded_t:0,executed_t:0,cost_usd_t:c.fobUsdT,originBasis:c.originBasis});
   state.exwPositions=state.lots;event('purchase',{port,volume_t:o.volume_t,cost_usd_t:c.fobUsdT});return copy(chosen);
@@ -157,5 +160,5 @@ function createScenarioEngine(raw,mode='guided',scenarioId){
  }
  return {state,current,buy,sell,contract,link,discard,advance,ports,allowedPorts,partial,book,final,accounting,originBasis,salePrice,mtm,cost};
 }
-root.TGCommercial={createScenarioEngine,validate};
+root.TGCommercial={createScenarioEngine,validate,freightUsd,freightBrl};
 })(typeof window!=='undefined'?window:globalThis);

@@ -26,11 +26,11 @@
               "price_brl_saca": 100,
               "volume_t": 2000,
               "inland_by_corridor": {
-                "barcarena": 73,
-                "itaqui": 82,
-                "santos": 76,
-                "paranagua": 77,
-                "riogrande": 81
+                "barcarena": 452.6,
+                "itaqui": 508.4,
+                "santos": 471.2,
+                "paranagua": 477.4,
+                "riogrande": 502.2
               },
               "city": "Querência",
               "uf": "MT",
@@ -46,9 +46,9 @@
               "price_brl_saca": 98,
               "volume_t": 8000,
               "inland_by_corridor": {
-                "barcarena": 60,
-                "itaqui": 27,
-                "santos": 89,
+                "barcarena": 372,
+                "itaqui": 167.4,
+                "santos": 551.8,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -68,8 +68,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 44,
-                "paranagua": 50,
+                "santos": 272.8,
+                "paranagua": 310,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -88,9 +88,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 54,
-                "paranagua": 46,
-                "riogrande": 57
+                "santos": 334.8,
+                "paranagua": 285.2,
+                "riogrande": 353.4
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -108,9 +108,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 32,
-                "paranagua": 25,
-                "riogrande": 48
+                "santos": 198.4,
+                "paranagua": 155,
+                "riogrande": 297.6
               },
               "city": "Londrina",
               "uf": "PR",
@@ -246,11 +246,11 @@
               "price_brl_saca": 104,
               "volume_t": 24000,
               "inland_by_corridor": {
-                "barcarena": 76,
-                "itaqui": 86,
-                "santos": 79,
-                "paranagua": 80,
-                "riogrande": 84
+                "barcarena": 452.96,
+                "itaqui": 512.56,
+                "santos": 470.84,
+                "paranagua": 476.8,
+                "riogrande": 500.64
               },
               "city": "Querência",
               "uf": "MT",
@@ -266,9 +266,9 @@
               "price_brl_saca": 118,
               "volume_t": 2000,
               "inland_by_corridor": {
-                "barcarena": 62,
-                "itaqui": 29,
-                "santos": 92,
+                "barcarena": 369.52,
+                "itaqui": 172.84,
+                "santos": 548.32,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -288,8 +288,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 45,
-                "paranagua": 52,
+                "santos": 268.2,
+                "paranagua": 309.92,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -308,9 +308,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 56,
-                "paranagua": 48,
-                "riogrande": 60
+                "santos": 333.76,
+                "paranagua": 286.08,
+                "riogrande": 357.6
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -328,9 +328,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 34,
-                "paranagua": 26,
-                "riogrande": 49
+                "santos": 202.64,
+                "paranagua": 154.96,
+                "riogrande": 292.04
               },
               "city": "Londrina",
               "uf": "PR",
@@ -466,11 +466,11 @@
               "price_brl_saca": 99,
               "volume_t": 12000,
               "inland_by_corridor": {
-                "barcarena": 72,
-                "itaqui": 82,
-                "santos": 76,
-                "paranagua": 76,
-                "riogrande": 80
+                "barcarena": 449.28,
+                "itaqui": 511.68,
+                "santos": 474.24,
+                "paranagua": 474.24,
+                "riogrande": 499.2
               },
               "city": "Querência",
               "uf": "MT",
@@ -486,9 +486,9 @@
               "price_brl_saca": 112,
               "volume_t": 6000,
               "inland_by_corridor": {
-                "barcarena": 59,
-                "itaqui": 27,
-                "santos": 88,
+                "barcarena": 368.16,
+                "itaqui": 168.48,
+                "santos": 549.12,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -508,8 +508,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 43,
-                "paranagua": 50,
+                "santos": 268.32,
+                "paranagua": 312,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -528,9 +528,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 54,
-                "paranagua": 46,
-                "riogrande": 57
+                "santos": 336.96,
+                "paranagua": 287.04,
+                "riogrande": 355.68
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -548,9 +548,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 32,
-                "paranagua": 25,
-                "riogrande": 47
+                "santos": 199.68,
+                "paranagua": 156,
+                "riogrande": 293.28
               },
               "city": "Londrina",
               "uf": "PR",
@@ -686,11 +686,11 @@
               "price_brl_saca": 100,
               "volume_t": 48000,
               "inland_by_corridor": {
-                "barcarena": 72,
-                "itaqui": 82,
-                "santos": 76,
-                "paranagua": 76,
-                "riogrande": 80
+                "barcarena": 448.56,
+                "itaqui": 510.86,
+                "santos": 473.48,
+                "paranagua": 473.48,
+                "riogrande": 498.4
               },
               "city": "Querência",
               "uf": "MT",
@@ -706,9 +706,9 @@
               "price_brl_saca": 110,
               "volume_t": 2000,
               "inland_by_corridor": {
-                "barcarena": 59,
-                "itaqui": 27,
-                "santos": 88,
+                "barcarena": 367.57,
+                "itaqui": 168.21,
+                "santos": 548.24,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -728,8 +728,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 43,
-                "paranagua": 50,
+                "santos": 267.89,
+                "paranagua": 311.5,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -748,9 +748,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 54,
-                "paranagua": 46,
-                "riogrande": 57
+                "santos": 336.42,
+                "paranagua": 286.58,
+                "riogrande": 355.11
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -768,9 +768,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 32,
-                "paranagua": 25,
-                "riogrande": 47
+                "santos": 199.36,
+                "paranagua": 155.75,
+                "riogrande": 292.81
               },
               "city": "Londrina",
               "uf": "PR",
@@ -906,11 +906,11 @@
               "price_brl_saca": 109,
               "volume_t": 6000,
               "inland_by_corridor": {
-                "barcarena": 74,
-                "itaqui": 84,
-                "santos": 77,
-                "paranagua": 78,
-                "riogrande": 82
+                "barcarena": 449.92,
+                "itaqui": 510.72,
+                "santos": 468.16,
+                "paranagua": 474.24,
+                "riogrande": 498.56
               },
               "city": "Querência",
               "uf": "MT",
@@ -926,9 +926,9 @@
               "price_brl_saca": 118,
               "volume_t": 36000,
               "inland_by_corridor": {
-                "barcarena": 61,
-                "itaqui": 28,
-                "santos": 90,
+                "barcarena": 370.88,
+                "itaqui": 170.24,
+                "santos": 547.2,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -948,8 +948,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 44,
-                "paranagua": 51,
+                "santos": 267.52,
+                "paranagua": 310.08,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -968,9 +968,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 55,
-                "paranagua": 47,
-                "riogrande": 58
+                "santos": 334.4,
+                "paranagua": 285.76,
+                "riogrande": 352.64
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -988,9 +988,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 33,
-                "paranagua": 25,
-                "riogrande": 49
+                "santos": 200.64,
+                "paranagua": 152,
+                "riogrande": 297.92
               },
               "city": "Londrina",
               "uf": "PR",
@@ -1126,11 +1126,11 @@
               "price_brl_saca": 99.2,
               "volume_t": 24000,
               "inland_by_corridor": {
-                "barcarena": 83,
-                "itaqui": 94,
-                "santos": 86,
-                "paranagua": 87,
-                "riogrande": 92
+                "barcarena": 452.35,
+                "itaqui": 512.3,
+                "santos": 468.7,
+                "paranagua": 474.15,
+                "riogrande": 501.4
               },
               "city": "Querência",
               "uf": "MT",
@@ -1146,9 +1146,9 @@
               "price_brl_saca": 108.8,
               "volume_t": 12000,
               "inland_by_corridor": {
-                "barcarena": 68,
-                "itaqui": 31,
-                "santos": 101,
+                "barcarena": 370.6,
+                "itaqui": 168.95,
+                "santos": 550.45,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -1168,8 +1168,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 50,
-                "paranagua": 57,
+                "santos": 272.5,
+                "paranagua": 310.65,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -1188,9 +1188,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 61,
-                "paranagua": 52,
-                "riogrande": 65
+                "santos": 332.45,
+                "paranagua": 283.4,
+                "riogrande": 354.25
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -1208,9 +1208,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 37,
-                "paranagua": 28,
-                "riogrande": 54
+                "santos": 201.65,
+                "paranagua": 152.6,
+                "riogrande": 294.3
               },
               "city": "Londrina",
               "uf": "PR",
@@ -1346,11 +1346,11 @@
               "price_brl_saca": 101.8,
               "volume_t": 2000,
               "inland_by_corridor": {
-                "barcarena": 83,
-                "itaqui": 94,
-                "santos": 86,
-                "paranagua": 87,
-                "riogrande": 92
+                "barcarena": 453.18,
+                "itaqui": 513.24,
+                "santos": 469.56,
+                "paranagua": 475.02,
+                "riogrande": 502.32
               },
               "city": "Querência",
               "uf": "MT",
@@ -1366,9 +1366,9 @@
               "price_brl_saca": 109.9,
               "volume_t": 12000,
               "inland_by_corridor": {
-                "barcarena": 68,
-                "itaqui": 31,
-                "santos": 101,
+                "barcarena": 371.28,
+                "itaqui": 169.26,
+                "santos": 551.46,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -1388,8 +1388,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 50,
-                "paranagua": 57,
+                "santos": 273,
+                "paranagua": 311.22,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -1408,9 +1408,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 61,
-                "paranagua": 52,
-                "riogrande": 65
+                "santos": 333.06,
+                "paranagua": 283.92,
+                "riogrande": 354.9
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -1428,9 +1428,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 37,
-                "paranagua": 28,
-                "riogrande": 54
+                "santos": 202.02,
+                "paranagua": 152.88,
+                "riogrande": 294.84
               },
               "city": "Londrina",
               "uf": "PR",
@@ -1566,11 +1566,11 @@
               "price_brl_saca": 103.4,
               "volume_t": 48000,
               "inland_by_corridor": {
-                "barcarena": 78,
-                "itaqui": 88,
-                "santos": 81,
-                "paranagua": 82,
-                "riogrande": 86
+                "barcarena": 452.4,
+                "itaqui": 510.4,
+                "santos": 469.8,
+                "paranagua": 475.6,
+                "riogrande": 498.8
               },
               "city": "Querência",
               "uf": "MT",
@@ -1586,9 +1586,9 @@
               "price_brl_saca": 105.6,
               "volume_t": 12000,
               "inland_by_corridor": {
-                "barcarena": 64,
-                "itaqui": 29,
-                "santos": 95,
+                "barcarena": 371.2,
+                "itaqui": 168.2,
+                "santos": 551,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -1608,8 +1608,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 47,
-                "paranagua": 53,
+                "santos": 272.6,
+                "paranagua": 307.4,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -1628,9 +1628,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 58,
-                "paranagua": 63,
-                "riogrande": 61
+                "santos": 336.4,
+                "paranagua": 365.4,
+                "riogrande": 353.8
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -1648,9 +1648,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 34,
-                "paranagua": 27,
-                "riogrande": 51
+                "santos": 197.2,
+                "paranagua": 156.6,
+                "riogrande": 295.8
               },
               "city": "Londrina",
               "uf": "PR",
@@ -1786,11 +1786,11 @@
               "price_brl_saca": 102.5,
               "volume_t": 36000,
               "inland_by_corridor": {
-                "barcarena": 83,
-                "itaqui": 94,
-                "santos": 86,
-                "paranagua": 87,
-                "riogrande": 92
+                "barcarena": 453.18,
+                "itaqui": 513.24,
+                "santos": 469.56,
+                "paranagua": 475.02,
+                "riogrande": 502.32
               },
               "city": "Querência",
               "uf": "MT",
@@ -1806,9 +1806,9 @@
               "price_brl_saca": 104.8,
               "volume_t": 18000,
               "inland_by_corridor": {
-                "barcarena": 68,
-                "itaqui": 31,
-                "santos": 101,
+                "barcarena": 371.28,
+                "itaqui": 169.26,
+                "santos": 551.46,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -1828,8 +1828,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 50,
-                "paranagua": 57,
+                "santos": 273,
+                "paranagua": 311.22,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -1848,9 +1848,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 61,
-                "paranagua": 52,
-                "riogrande": 65
+                "santos": 333.06,
+                "paranagua": 283.92,
+                "riogrande": 354.9
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -1868,9 +1868,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 37,
-                "paranagua": 28,
-                "riogrande": 54
+                "santos": 202.02,
+                "paranagua": 152.88,
+                "riogrande": 294.84
               },
               "city": "Londrina",
               "uf": "PR",
@@ -2006,11 +2006,11 @@
               "price_brl_saca": 98.7,
               "volume_t": 6000,
               "inland_by_corridor": {
-                "barcarena": 80,
-                "itaqui": 91,
-                "santos": 84,
-                "paranagua": 85,
-                "riogrande": 89
+                "barcarena": 448,
+                "itaqui": 509.6,
+                "santos": 470.4,
+                "paranagua": 476,
+                "riogrande": 498.4
               },
               "city": "Querência",
               "uf": "MT",
@@ -2026,9 +2026,9 @@
               "price_brl_saca": 107.8,
               "volume_t": 18000,
               "inland_by_corridor": {
-                "barcarena": 66,
-                "itaqui": 30,
-                "santos": 98,
+                "barcarena": 369.6,
+                "itaqui": 168,
+                "santos": 548.8,
                 "paranagua": null,
                 "riogrande": null
               },
@@ -2048,8 +2048,8 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 48,
-                "paranagua": 55,
+                "santos": 268.8,
+                "paranagua": 308,
                 "riogrande": null
               },
               "city": "Rio Verde",
@@ -2068,9 +2068,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 60,
-                "paranagua": 51,
-                "riogrande": 53
+                "santos": 336,
+                "paranagua": 285.6,
+                "riogrande": 296.8
               },
               "city": "Rio Brilhante",
               "uf": "MS",
@@ -2088,9 +2088,9 @@
               "inland_by_corridor": {
                 "barcarena": null,
                 "itaqui": null,
-                "santos": 36,
-                "paranagua": 28,
-                "riogrande": 53
+                "santos": 201.6,
+                "paranagua": 156.8,
+                "riogrande": 296.8
               },
               "city": "Londrina",
               "uf": "PR",
@@ -2234,7 +2234,8 @@
       "unused_freight": "full_committed_freight_plus_penalty",
       "confirmed_contracts": "immutable",
       "shipment": "end_of_round"
-    }
+    },
+    "inland_freight_currency": "BRL"
   },
   "corridorList": [
     {
@@ -2259,11 +2260,11 @@
     }
   ],
   "metadata": {
-    "version": "guided-market-v2.6",
+    "version": "guided-market-v2.8a",
     "nature": "Cenário simulado, não cotação de mercado",
     "source_blob": "8bfde7e02880e6bff0b801aa54df28cdf7abb079",
     "geography": "Cidade e UF estruturadas mantidas como referência dos corredores; nomes comerciais conflitantes corrigidos. Coordenadas aproximadas do centro urbano.",
-    "freight": "Valores simulados originais preservados quando viáveis. 100000 e 10000 convertidos para null como rota indisponível. Sem validação externa de distâncias ou tarifários.",
+    "freight": "inland_by_corridor: R$/t nativo; convertido pelo câmbio da rodada para US$/t. Migração exata dos valores simulados V2.7; não são tarifas observadas. Null = rota indisponível. Referências históricas separadas em data/guided/market-reference.json.",
     "news": "Narrativa ficcional contínua, compatível com as variações internas; não corresponde a notícias reais. Indicadores e comparações são calculados a partir dos dados da rodada.",
     "volume": "Capacidade fixa de 60000 t; até um navio por porto. Lotes integrais por oferta; estoque excedente marcado separadamente, sem multa de navio único."
   }

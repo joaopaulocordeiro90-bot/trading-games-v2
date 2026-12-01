@@ -1,9 +1,10 @@
 /* Local scenario editor policy. No writes to repository or production storage. */
 (function(root){
 'use strict';
-const key='tg_guided_admin_preview_v1',draftKey='tg_guided_admin_draft_v1';
+const key='tg_guided_admin_preview_v2_brl',draftKey='tg_guided_admin_draft_v2_brl';
 const clone=o=>JSON.parse(JSON.stringify(o));
 function validateDraft(d,base){
+ if(d.rules?.inland_freight_currency!==base.rules?.inland_freight_currency)throw Error('Moeda da base incompatível. Importe a versão BRL V2.8; rascunhos USD anteriores não são sobrescritos.');
  root.TGCommercial.validate(d);
  const fail=msg=>{throw Error(msg)};
  if(d.scenarios.length!==1||d.scenarios[0].active===false)fail('Esta edição suporta um cenário ativo.');

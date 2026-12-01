@@ -4,7 +4,7 @@
 const brlFreight=(usd,fx)=>usd===null?null:usd*fx;
 const usdFreight=(brl,fx)=>brl===null?null:Number.isFinite(brl)&&Number.isFinite(fx)&&fx>0?brl/fx:NaN;
 function exercises(r,o,p,rules,f,b){
- const road=o.inland_by_corridor[p],exw=o.price_brl_saca/r.saca_to_t/r.usd,fob=exw+road+rules.fobbing_usd_t;
+ const road=root.TGCommercial.freightUsd(o,p,r,rules),exw=o.price_brl_saca/r.saca_to_t/r.usd,fob=exw+road+rules.fobbing_usd_t;
  const make=(id,label,formula,answer,unit,tolerance=.06)=>({id,label,formula,answer,unit,tolerance,type:'number'});
  const steps=[make('exw','Soja interior','EXW R$/sc ÷ 0,06 ÷ câmbio',exw,'US$/t'),make('road','Frete interno','Frete R$/t ÷ câmbio',road,'US$/t'),make('fob','Custo FOB','EXW convertido + frete convertido + fobbing',fob,'US$/t'),make('basis','Basis FOB','FOB US$/t ÷ fator de conversão − Chicago',fob/r.conv_centbu_to_usd_t-r.cbot_cent_bu,'c/bu',.2)];
  if(f){const cfr=fob+f.usd_t;steps.push(make('cfr','Custo CFR','FOB + marítimo',cfr,'US$/t'),make('cfrbasis','Basis CFR de custo','CFR US$/t ÷ fator − Chicago',cfr/r.conv_centbu_to_usd_t-r.cbot_cent_bu,'c/bu',.2));if(b)steps.push(make('margin','Margem bruta indicativa','(Chicago + BID) × fator − CFR de custo',(r.cbot_cent_bu+b.basis_cent_bu)*r.conv_centbu_to_usd_t-cfr,'US$/t',.12));}

@@ -6,7 +6,7 @@ const ton=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:0})+' t';
 const usd=n=>'US$ '+money(n),signed=n=>(n>0?'+':'')+money(n);
 const min=a=>Math.min(...a),max=a=>Math.max(...a),median=a=>{const b=a.slice().sort((x,y)=>x-y),i=Math.floor(b.length/2);return b.length%2?b[i]:(b[i-1]+b[i])/2;};
 const regions={chicago:'Estados Unidos / CBOT',brazil:'Brasil / Originação',china:'China / Demanda',ocean:'Marítimo / Logística'};
-function fob(r,o,p,rules){const t=o.inland_by_corridor[p];return Number.isFinite(t)&&t>0?o.price_brl_saca/r.saca_to_t/r.usd+t+rules.fobbing_usd_t:null;}
+function fob(r,o,p,rules){const t=root.TGCommercial.freightUsd(o,p,r,rules);return Number.isFinite(t)&&t>0?o.price_brl_saca/r.saca_to_t/r.usd+t+rules.fobbing_usd_t:null;}
 function opportunities(r,ports,rules){
  const all=[];for(const p of ports)for(const o of r.offers_exw){const c=fob(r,o,p.key,rules);if(c===null)continue;for(const f of r.ocean_freight.filter(x=>x.allowed_ports.includes(p.key)))for(const b of r.china_offers){const sale=(r.cbot_cent_bu+b.basis_cent_bu)*r.conv_centbu_to_usd_t;all.push({port:p.key,offer:o.id,freight:f.id,bid:b.id,volume:o.volume_t,fob:c,cfr:c+f.usd_t,sale,margin:sale-c-f.usd_t});}}
  return all;
