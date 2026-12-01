@@ -1,0 +1,17 @@
+name: Guided commercial audit
+on:
+  push:
+    branches: ['refactor/guided-data-commercial-engine', 'main']
+  pull_request:
+    branches: ['main']
+jobs:
+  commercial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check commercial-engine.js
+      - run: node --check scenarios.js
+      - run: node --test tests/guided-commercial.test.cjs
