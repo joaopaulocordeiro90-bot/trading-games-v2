@@ -7,7 +7,7 @@
       "rounds": [
         {
           "round": 1,
-          "news": "Mercado inicia com Chicago a 1.018 c/bu, dólar a R$ 6,20 e fretes marítimos entre US$ 32,30 e US$ 36,80/t. Os preços no interior apresentam dispersão entre corredores.",
+          "news": "As mesas começam a sessão avaliando a oferta brasileira, a demanda chinesa e a disponibilidade de tonelagem. A dispersão entre origens abre oportunidades, mas os custos de cada corredor podem mudar a competitividade de uma oferta.",
           "usd": 6.2,
           "cbot_cent_bu": 1018,
           "conv_centbu_to_usd_t": 0.367454,
@@ -216,12 +216,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Abertura da operação",
-          "decision_prompt": "Compare o custo FOB de cada origem; preço da saca isolado não determina competitividade."
+          "headline": "Mercado inicia em compasso de espera",
+          "decision_prompt": "Compare o custo FOB de cada origem; preço da saca isolado não determina competitividade.",
+          "regional_news": {
+            "chicago": "Operadores de Chicago acompanham o balanço de oferta e demanda antes de assumir posições direcionais.",
+            "brazil": "Produtores apresentam lotes de diferentes tamanhos e pedidas. Compare o custo posto porto, não apenas o preço da saca.",
+            "china": "Compradores chineses consultam preços para recompor cobertura, sem urgência generalizada.",
+            "ocean": "Armadores disputam cargas em diferentes regiões da costa; compare o custo e a janela de cada oferta."
+          }
         },
         {
           "round": 2,
-          "news": "Chicago sobe 49 c/bu e o dólar recua para R$ 5,96. Os BIDs CFR avançam para +244 a +288 c/bu, enquanto o frete marítimo cede.",
+          "news": "Em uma retomada simulada de cobertura, esmagadoras chinesas disputam soja e elevam os prêmios CFR. Chicago acompanha a demanda, enquanto o real se fortalece e a maior disponibilidade de navios alivia o marítimo.",
           "usd": 5.96,
           "cbot_cent_bu": 1067,
           "conv_centbu_to_usd_t": 0.367454,
@@ -430,12 +436,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Prêmios CFR avançam",
-          "decision_prompt": "Avalie o efeito combinado de câmbio, Chicago, prêmio e frete antes de vender."
+          "headline": "Compradores chineses elevam suas indicações",
+          "decision_prompt": "Avalie o efeito combinado de câmbio, Chicago, prêmio e frete antes de vender.",
+          "regional_news": {
+            "chicago": "A procura por soja para exportação sustenta os futuros, apesar da apreciação do real.",
+            "brazil": "O câmbio mais baixo altera o custo em dólares; as pedidas em reais não se ajustam uniformemente.",
+            "china": "A recomposição de cobertura aumenta a disposição a pagar prêmios.",
+            "ocean": "Mais tonelagem disponível pressiona as indicações de frete."
+          }
         },
         {
           "round": 3,
-          "news": "Chicago recua 73 c/bu, o dólar volta a R$ 6,24 e a menor indicação marítima sobe de US$ 29,20 para US$ 40,60/t. Surgem ofertas maiores de soja.",
+          "news": "A realização de posições compradas pressiona Chicago e o dólar volta a subir no Brasil. A disponibilidade de navios na costa diminui, elevando o frete. O mercado chinês reduz os prêmios após a rodada anterior.",
           "usd": 6.24,
           "cbot_cent_bu": 994,
           "conv_centbu_to_usd_t": 0.367454,
@@ -644,12 +656,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Correção em Chicago e fretes mais caros",
-          "decision_prompt": "Compare a melhora potencial do custo de origem com o encarecimento do transporte marítimo."
+          "headline": "Chicago corrige, mas o transporte encarece",
+          "decision_prompt": "Compare a melhora potencial do custo de origem com o encarecimento do transporte marítimo.",
+          "regional_news": {
+            "chicago": "A redução de posições compradas explica a correção dos futuros no cenário.",
+            "brazil": "O dólar mais firme e as novas ofertas, inclusive lotes maiores, exigem reavaliação do replacement.",
+            "china": "Compradores reduzem os prêmios após o movimento anterior.",
+            "ocean": "A menor oferta de tonelagem disponível eleva os custos marítimos."
+          }
         },
         {
           "round": 4,
-          "news": "Chicago cede para 982 c/bu. Há oferta de 48 mil toneladas em Querência, e o menor frete marítimo avança a US$ 41,50/t.",
+          "news": "A necessidade de liberar espaço de armazenagem incentiva produtores a ofertar volumes maiores, sobretudo em Querência. Chicago segue sob pressão, enquanto a disponibilidade de navios permanece apertada e os prêmios portuários ganham força.",
           "usd": 6.23,
           "cbot_cent_bu": 982,
           "conv_centbu_to_usd_t": 0.367454,
@@ -858,12 +876,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Disponibilidade de soja e pressão logística",
-          "decision_prompt": "Verifique concentração por corredor e o risco de contratar mais capacidade do que consegue abastecer."
+          "headline": "Farmer selling amplia a oferta em Mato Grosso",
+          "decision_prompt": "Verifique concentração por corredor e o risco de contratar mais capacidade do que consegue abastecer.",
+          "regional_news": {
+            "chicago": "O maior fluxo de oferta sul-americana mantém os futuros pressionados nesta rodada.",
+            "brazil": "Um lote de 48 mil toneladas em Querência amplia as alternativas de originação; avalie o corredor e o tamanho do compromisso.",
+            "china": "Compradores mantêm interesse, com indicações de prêmio ainda dispersas.",
+            "ocean": "A concentração de cargas na costa mantém os fretes elevados."
+          }
         },
         {
           "round": 5,
-          "news": "Chicago recupera 24 c/bu, o dólar recua a R$ 6,08 e os BIDs CFR atingem +241 a +272 c/bu. O marítimo continua acima de US$ 41/t.",
+          "news": "A disputa por capacidade de embarque mantém o marítimo caro. A demanda chinesa volta a sustentar os prêmios CFR e Chicago recupera parte das perdas, enquanto o real se aprecia.",
           "usd": 6.08,
           "cbot_cent_bu": 1006,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1072,12 +1096,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Prêmios firmes e câmbio mais baixo",
-          "decision_prompt": "Reavalie as margens e a necessidade de completar os contratos já vinculados."
+          "headline": "Gargalos mantêm o marítimo firme",
+          "decision_prompt": "Reavalie as margens e a necessidade de completar os contratos já vinculados.",
+          "regional_news": {
+            "chicago": "A retomada de compras de soja contribui para a recuperação dos futuros.",
+            "brazil": "A oferta física se reorganiza entre as praças; custos de reposição precisam ser recalculados.",
+            "china": "As esmagadoras elevam suas indicações de compra diante da necessidade de cobertura.",
+            "ocean": "A capacidade marítima segue restrita; contratar um navio sem lastro pode comprometer a margem."
+          }
         },
         {
           "round": 6,
-          "news": "O dólar cai de R$ 6,08 para R$ 5,45, Chicago avança 54 c/bu e os preços em reais recuam nas cinco origens. Os BIDs CFR enfraquecem e o frete permanece elevado.",
+          "news": "No cenário fictício, a melhora das expectativas fiscais brasileiras intensifica a demanda por reais. Chicago sobe com preocupação climática nos EUA. Produtores reduzem suas pedidas em reais, mas o câmbio pode neutralizar esse desconto; os BIDs CFR cedem.",
           "usd": 5.45,
           "cbot_cent_bu": 1060,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1286,12 +1316,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Forte apreciação do real",
-          "decision_prompt": "Calcule se a queda em R$/sc compensa a apreciação cambial no custo em dólares."
+          "headline": "Fluxo estrangeiro fortalece o real",
+          "decision_prompt": "Calcule se a queda em R$/sc compensa a apreciação cambial no custo em dólares.",
+          "regional_news": {
+            "chicago": "A preocupação com o clima americano sustenta Chicago.",
+            "brazil": "O real se valoriza fortemente; a queda da saca em reais não garante redução do custo em dólares.",
+            "china": "Compradores chineses moderam as indicações de prêmio diante do flat price mais alto.",
+            "ocean": "A restrição de tonelagem mantém as indicações marítimas elevadas."
+          }
         },
         {
           "round": 7,
-          "news": "Chicago avança 80 c/bu, para 1.140 c/bu, com dólar praticamente estável. O marítimo recua para US$ 34,10 a US$ 37,60/t.",
+          "news": "A previsão de tempo quente e seco em áreas produtoras americanas amplia o prêmio de risco dos futuros. A oferta de navios melhora, os prêmios CFR sobem, mas os prêmios FOB brasileiros recuam.",
           "usd": 5.46,
           "cbot_cent_bu": 1140,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1500,12 +1536,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Chicago em alta e fretes recuam",
-          "decision_prompt": "Avalie o basis de origem e a exposição de preços separadamente; não confunda alta de Chicago com ganho de margem."
+          "headline": "Risco climático sustenta Chicago",
+          "decision_prompt": "Avalie o basis de origem e a exposição de preços separadamente; não confunda alta de Chicago com ganho de margem.",
+          "regional_news": {
+            "chicago": "O risco climático aumenta a disposição dos participantes a pagar pelos futuros da soja.",
+            "brazil": "O basis FOB enfraquece mesmo com Chicago em alta; diferencie preço absoluto de prêmio.",
+            "china": "A necessidade de cobertura sustenta os BIDs, embora a soja em Chicago esteja mais cara.",
+            "ocean": "Novas embarcações disponíveis aliviam o custo marítimo."
+          }
         },
         {
           "round": 8,
-          "news": "Chicago recua 69 c/bu, o dólar sobe a R$ 5,80 e o marítimo volta a subir. Os BIDs CFR perdem força em relação à rodada anterior.",
+          "news": "A redução do prêmio climático estimula realização de posições em Chicago. No Brasil, o dólar se fortalece e os prêmios FOB cedem; a demanda chinesa perde intensidade. A disponibilidade marítima volta a diminuir.",
           "usd": 5.8,
           "cbot_cent_bu": 1071,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1714,12 +1756,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Correção de futuros e frete em recuperação",
-          "decision_prompt": "Reveja o saldo de soja por porto e o prazo dos navios antes de assumir compromissos adicionais."
+          "headline": "Realização de lucros e fretes em recuperação",
+          "decision_prompt": "Reveja o saldo de soja por porto e o prazo dos navios antes de assumir compromissos adicionais.",
+          "regional_news": {
+            "chicago": "A revisão das expectativas de clima reduz parte do prêmio de risco.",
+            "brazil": "O dólar mais alto ajuda a conversão de custos, mas os preços em reais e os fretes variam por praça.",
+            "china": "As indicações CFR perdem força frente à rodada anterior.",
+            "ocean": "A oferta de tonelagem se contrai e o marítimo volta a subir."
+          }
         },
         {
           "round": 9,
-          "news": "A menor indicação marítima cai para US$ 27,10/t. Chicago fica praticamente estável, mas o dólar recua a R$ 5,46 e os prêmios CFR variam entre +201 e +260 c/bu.",
+          "news": "A chegada simulada de tonelagem à costa brasileira reduz o frete marítimo. Chicago permanece praticamente estável e o real volta a se apreciar. Os compradores chineses mantêm indicações dispersas.",
           "usd": 5.46,
           "cbot_cent_bu": 1073,
           "conv_centbu_to_usd_t": 0.367454,
@@ -1928,12 +1976,18 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Alívio no marítimo",
-          "decision_prompt": "Compare o benefício do frete mais barato com o custo cambial e o lastro disponível."
+          "headline": "Maior disponibilidade de navios alivia o marítimo",
+          "decision_prompt": "Compare o benefício do frete mais barato com o custo cambial e o lastro disponível.",
+          "regional_news": {
+            "chicago": "Os futuros ficam praticamente de lado; o efeito mais importante pode estar fora de Chicago.",
+            "brazil": "O câmbio mais baixo pressiona a conversão do físico; compare a redução do frete com o custo de origem.",
+            "china": "Os BIDs mantêm dispersão: o maior prêmio não resolve sozinho o risco de execução.",
+            "ocean": "A maior disponibilidade de navios reduz as indicações de frete."
+          }
         },
         {
           "round": 10,
-          "news": "Chicago encerra a 1.089 c/bu, dólar a R$ 5,60 e o marítimo volta a subir. Há novas ofertas de soja, mas esta é a última rodada para completar as operações.",
+          "news": "A disputa final por navios eleva novamente o marítimo. Chicago e dólar recuperam terreno, enquanto os prêmios CFR perdem força em parte das indicações. A mesa deve fechar os compromissos da simulação sem confundir estoque residual com receita.",
           "usd": 5.6,
           "cbot_cent_bu": 1089,
           "conv_centbu_to_usd_t": 0.367454,
@@ -2142,8 +2196,14 @@
               "destination": "N. China"
             }
           ],
-          "headline": "Fechamento do cenário",
-          "decision_prompt": "Priorize a conclusão dos compromissos e avalie os custos de cancelamento e a posição residual."
+          "headline": "Última janela para concluir os compromissos",
+          "decision_prompt": "Priorize a conclusão dos compromissos e avalie os custos de cancelamento e a posição residual.",
+          "regional_news": {
+            "chicago": "Os futuros recuperam terreno, encerrando a sequência simulada.",
+            "brazil": "Há novas ofertas de soja, mas é a última rodada para completar os compromissos.",
+            "china": "Compradores reduzem parte das indicações; contratos pendentes precisam ser executados.",
+            "ocean": "A janela final exige disciplina: avalie carregamento, fretes contratados e custos de cancelamento."
+          }
         }
       ]
     }
@@ -2199,12 +2259,12 @@
     }
   ],
   "metadata": {
-    "version": "guided-commercial-v2.1",
+    "version": "guided-market-v2.6",
     "nature": "Cenário simulado, não cotação de mercado",
     "source_blob": "8bfde7e02880e6bff0b801aa54df28cdf7abb079",
     "geography": "Cidade e UF estruturadas mantidas como referência dos corredores; nomes comerciais conflitantes corrigidos. Coordenadas aproximadas do centro urbano.",
     "freight": "Valores simulados originais preservados quando viáveis. 100000 e 10000 convertidos para null como rota indisponível. Sem validação externa de distâncias ou tarifários.",
-    "news": "Narrativa reescrita a partir das variações da própria base. Sem fatos externos inventados.",
+    "news": "Narrativa ficcional contínua, compatível com as variações internas; não corresponde a notícias reais. Indicadores e comparações são calculados a partir dos dados da rodada.",
     "volume": "Capacidade fixa de 60000 t; até um navio por porto. Lotes integrais por oferta; estoque excedente marcado separadamente, sem multa de navio único."
   }
 }

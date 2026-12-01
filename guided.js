@@ -382,7 +382,7 @@ const chicago=[41.8789,-87.6324],chinaPoints=[[38.93,121.66],[38.98,117.75],[35.
 const shipNames=['TG Atlantic','TG Horizon','TG Santos','TG Pacific','TG Meridian'];
 function shell(){
  document.body.classList.add('campaign-desk');
- app.innerHTML='<section class="guided-map-desk" aria-label="Mesa comercial do Iniciante"><div id="map" aria-label="Mapa interativo das origens e portos"></div><div class="guided-overlays"><nav class="global-map-nav" aria-label="Visões do mapa">'+views.map(([k,n])=>button('map-view',n,'','data-view="'+k+'" aria-pressed="'+(k===mapView)+'"')).join('')+'</nav><section class="floating-news"><div class="eyebrow">NOTÍCIA-MESTRE · <span id="news-round"></span></div><h2 id="headline"></h2><p id="news"></p></section><aside class="guided-drawer"><div class="drawer-head"><div class="eyebrow">MESA COMERCIAL · SOJA</div><h2 id="drawer-title">Escolha sua operação</h2><p>Originação · logística · venda CFR</p></div><nav class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" data-act="tab" data-tab="'+k+'" aria-selected="false">'+esc(l)+'</button>').join('')+'</nav><div class="drawer-scroll"><section id="panel" aria-live="polite"></section></div><div class="drawer-foot"><div class="contract-actions" id="contract-actions"></div><p class="notice" id="notice" role="status"></p><div class="footer-actions">'+button('guide','Guia')+button('general-map','Visão geral')+button('advance','Fechar rodada','primary')+'</div></div></aside><div class="floating-book"><div class="metrics" id="market-metrics"></div><details id="ports-details"><summary>Corredores de exportação</summary><div class="port-table" id="ports"></div></details></div><div class="map-note" id="map-note">Selecione uma origem e um corredor para visualizar a rota.</div></div></section>';
+ app.innerHTML='<section class="guided-map-desk" aria-label="Mesa comercial do Iniciante"><div id="map" aria-label="Mapa interativo das origens e portos"></div><div class="guided-overlays"><nav class="global-map-nav" aria-label="Visões do mapa">'+views.map(([k,n])=>button('map-view',n,'','data-view="'+k+'" aria-pressed="'+(k===mapView)+'"')).join('')+'</nav><section class="floating-news"><div class="news-headline"><div class="eyebrow">NOTÍCIA-MESTRE · <span id="news-round"></span></div>'+button('news-center','Notícias','','aria-label="Central de notícias"')+'</div><h2 id="headline"></h2><p id="news"></p><div class="news-region" id="region-brief"></div></section><aside class="guided-drawer"><div class="drawer-head"><div class="eyebrow">MESA COMERCIAL · SOJA</div><h2 id="drawer-title">Escolha sua operação</h2><p>Originação · logística · venda CFR</p></div><nav class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" data-act="tab" data-tab="'+k+'" aria-selected="false">'+esc(l)+'</button>').join('')+'</nav><div class="drawer-scroll"><section id="panel" aria-live="polite"></section></div><div class="drawer-foot"><div class="contract-actions" id="contract-actions"></div><p class="notice" id="notice" role="status"></p><div class="footer-actions">'+button('guide','Guia')+button('general-map','Visão geral')+button('advance','Fechar rodada','primary')+'</div></div></aside><div class="floating-book"><div class="metrics" id="market-metrics"></div><details id="ports-details"><summary>Corredores de exportação</summary><div class="port-table" id="ports"></div></details></div><div class="map-note" id="map-note">Selecione uma origem e um corredor para visualizar a rota.</div></div></section>';
 }
 function updateOverlayOffset(){if(document.body.classList.contains('campaign-desk'))document.body.style.setProperty('--guided-top',Math.ceil(document.querySelector('header.top').getBoundingClientRect().bottom+16)+'px');}
 function fitVisible(bounds){
@@ -405,12 +405,43 @@ function changeView(v){
  if(!views.some(x=>x[0]===v))return;
  if(mapView!==v)clearRoute();
  mapView=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
- drawPins();generalMap();
+ drawPins();generalMap();updateRegionBrief();
  if($('map-note'))$('map-note').textContent={brazil:'Origens e corredores comerciais simulados · rota rodoviária quando disponível.',chicago:'Chicago, EUA · referência CBOT da rodada, não cotação ao vivo.',china:'Norte da China · destinos indicativos dos BIDs simulados, não portos contratuais.',ocean:'Costa brasileira · posições ilustrativas dos navios, não rastreamento AIS.'}[v];
+}
+function knownRounds(){return data.scenarios.find(s=>s.id===engine.state.scenarioId).rounds.slice(0,engine.state.round);}
+function regionNews(r=engine.current()){
+ const rs=knownRounds(),prev=rs.find(x=>x.round===r.round-1);
+ return TGIntelligence.regional(r,prev,engine.ports,data.rules,preview);
+}
+function updateRegionBrief(){
+ const n=$('region-brief');if(!n)return;const r=regionNews().find(x=>x.key===mapView);
+ n.innerHTML=r?'<b>'+esc(r.title)+'</b> · '+esc(r.numbers):'';
+}
+function newsCenter(){
+ const r=engine.current(),regions=regionNews(),history=knownRounds().slice().reverse();
+ openDialog('Central de notícias · R'+r.round,'<p class="muted">Cenário fictício para treinamento. Indicadores calculados com as cotações simuladas; nenhuma informação de rodadas futuras.</p><h3>'+esc(r.headline)+'</h3><p>'+esc(r.news)+'</p>'+regions.map(n=>'<section class="news-article"><h3>'+esc(n.title)+'</h3><p>'+esc(n.story)+'</p><p class="muted">'+esc(n.numbers)+'</p></section>').join('')+'<details><summary>Histórico de notícias · '+history.length+' rodada(s)</summary>'+history.map(x=>'<h3>R'+x.round+' · '+esc(x.headline)+'</h3><p>'+esc(x.news)+'</p>').join('')+'</details>',button('dialog-close','Fechar'));
+}
+function marketHistory(rs){
+ const history=rs.map((r,i)=>TGIntelligence.summary(r,rs[i-1],engine.ports,data.rules));
+ return '<details class="market-history"><summary>Histórico de basis, CFR e marítimo</summary>'+chart(history,'santos','Basis FOB Santos (c/bu)',1)+chart(history,'bidMax','Maior BID CFR (c/bu)',1)+chart(history,'flatMax','Maior flat price CFR (US$/t)',2)+chart(history,'seaMin','Menor frete marítimo (US$/t)',2)+table(['R','Basis Santos','BID min / máx','Frete min / máx'],history.map(x=>['R'+x.round,basis(x.santos),basis(x.bidMin)+' / '+basis(x.bidMax),usd(x.seaMin)+' / '+usd(x.seaMax)]))+'<p class="muted">Indicadores de referência, sem promessa de margem ou execução.</p></details>';
+}
+function vesselLoading(plan,capacity){
+ const l=TGIntelligence.loading(plan,capacity);
+ return '<div class="vessel-load"><div class="row"><span>Carregamento simulado</span><b>'+esc(fmt(l.percent,1))+'%</b></div><svg viewBox="0 0 300 86" role="img" aria-label="'+esc('Porões esquemáticos · '+ton(l.loaded)+' de '+ton(l.capacity))+'"><path d="M4 43Q20 13 45 13H255Q282 13 296 43Q282 73 255 73H45Q20 73 4 43Z" fill="#29485e" stroke="#6d9aa8" stroke-width="2"/><rect x="16" y="30" width="25" height="26" rx="3" fill="#dde7ea"/>'+l.holds.map((v,i)=>'<rect x="'+(48+i*43)+'" y="24" width="39" height="38" rx="3" fill="#10242e" stroke="#b5d0d3"/><rect x="'+(50+i*43)+'" y="'+(60-v*34)+'" width="35" height="'+(v*34)+'" rx="2" fill="#d7aa5a" class="hold-fill"/>').join('')+'</svg><div class="muted">'+esc(ton(l.loaded)+' / '+ton(l.capacity)+' · '+l.status)+'</div><small>Divisão ilustrativa em cinco porões iguais. O percentual deriva do volume carregado no motor.</small></div>';
+}
+function seaItinerary(p){
+ if(!map||!portCoords[p])return;
+ closeDialog();changeView('ocean');clearRoute();
+ const start=portCoords[p],points=[start,[start[0]-.3,start[1]+.65],[-34,-39],[-36,-10],[-36.5,20],[-35,34],[-22,58],[-8,83],[6,94.5],[5.6,98],[3,100],[1.2,103.6],[7,108],[18,115],[25,123],[34,124],[38.6,122.5]];
+ map.setMinZoom(2);
+ L.polyline(points,{color:'#d38b27',weight:3,dashArray:'7 6',interactive:false}).addTo(routeLayer);
+ L.circleMarker(points.at(-1),{radius:6,color:'#d38b27',fillOpacity:.8}).bindTooltip('Norte da China · destino indicativo').addTo(routeLayer);
+ routeType='sea-reference';routeBounds=L.latLngBounds(points);fitVisible(routeBounds);
+ $('map-note').textContent='Itinerário marítimo esquemático via Cabo da Boa Esperança · sem distância, ETA ou posição AIS. Não é rota para navegação.';
 }
 function marketDetails(){
  const r=engine.current(),prev=data.scenarios.find(s=>s.id===engine.state.scenarioId).rounds[r.round-2],delta=prev?r.cbot_cent_bu-prev.cbot_cent_bu:null;
- openDialog('CBOT · Chicago', '<div class="metrics">'+metric('Soja CBOT',fmt(r.cbot_cent_bu,2)+' c/bu')+metric('Variação da rodada',delta===null?'—':basis(delta))+metric('USDBRL',fmt(r.usd,4))+'</div><p>Referência de futuros da soja utilizada no cenário. O contrato específico não está cadastrado. Chicago + basis forma o flat price; câmbio converte o preço em reais.</p><p class="muted">Dados simulados da rodada '+r.round+'. Não são cotações em tempo real.</p>',button('dialog-close','Fechar'));
+ openDialog('CBOT · Chicago', '<div class="metrics">'+metric('Soja CBOT',fmt(r.cbot_cent_bu,2)+' c/bu')+metric('Variação da rodada',delta===null?'—':basis(delta))+metric('USDBRL',fmt(r.usd,4))+'</div><p>Referência de futuros da soja utilizada no cenário. O contrato específico não está cadastrado. Chicago + basis forma o flat price; câmbio converte o preço em reais.</p><p class="muted">Dados simulados da rodada '+r.round+'. Não são cotações em tempo real.</p>',button('dialog-close','Fechar')+button('news-center','Notícias de mercado'));
 }
 function bidDetails(o){
  const r=engine.current(),b=engine.state.confirmed.china[r.round],same=b?.id===o.id;
@@ -419,16 +450,19 @@ function bidDetails(o){
 const shipPhoto='https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Newcastle_-_Bulk_carrier_passing_Nobbys.jpg/960px-Newcastle_-_Bulk_carrier_passing_Nobbys.jpg';
 const shipSource='https://commons.wikimedia.org/wiki/File:Newcastle_-_Bulk_carrier_passing_Nobbys.jpg';
 function shipName(id){return shipNames[(Number(id)-1)%shipNames.length]||'TG Bulk';}
+function shipPinLocation(plan){const xy=portCoords[plan.port];return plan.shipComplete?[xy[0]-.45,xy[1]+1.85]:[xy[0]-.10,xy[1]+.19];}
+function shipPinState(plan,unavailable=false){return plan?plan.shipComplete?'contracted executed':plan.shipped_t?'contracted loading':'contracted':unavailable?'unavailable':'';}
+function shipPinText(plan){const l=TGIntelligence.loading(plan,plan.capacity_t);return l.status+' · '+fmt(l.percent,0)+'%';}
 function shipDetails(o,plan=null){
  const r=engine.current(),s=engine.state,confirmed=s.confirmed.ocean[r.round],availablePorts=o.allowed_ports.filter(p=>!s.freightPlansByPort[p]);
  const status=plan?(plan.shipComplete?'Executado':plan.shipped_t?'Carregando':plan.linkedBidRound?'Contratado e vinculado':'Contratado'):confirmed?'Indisponível nesta rodada':availablePorts.length?'Disponível':'Sem porto disponível';
  const image='<figure class="vessel-photo"><img src="'+shipPhoto+'" alt="Fotografia ilustrativa de um navio graneleiro" referrerpolicy="no-referrer"><div class="vessel-fallback" hidden><svg viewBox="0 0 300 110" role="img" aria-label="Ilustração de graneleiro"><path d="M15 65H285L255 95H40Z" fill="#233f54"/><path d="M15 65H285L273 77H25Z" fill="#b74d40"/><path d="M40 65V25H83V65M93 58H245V65H93Z" fill="#d8e2e8"/><path d="M0 98Q25 91 50 98T100 98T150 98T200 98T250 98T300 98" fill="none" stroke="#72b3ce" stroke-width="4"/></svg></div><figcaption>Foto ilustrativa de outro graneleiro, não da embarcação fictícia. <a href="'+shipSource+'" target="_blank" rel="noopener noreferrer">AussieLegend / Wikimedia Commons · domínio público</a></figcaption></figure>';
  const fields=row('Tipo','Bulk carrier / graneleiro')+row('Oferta',o.label)+row('Capacidade',ton(o.capacity_t))+row('Frete',usd(o.usd_t)+'/t')+row('Valor total',usd(o.capacity_t*o.usd_t))+row('Portos',plan?portName(plan.port):o.allowed_ports.map(portName).join(' / '))+row('Destino',o.destination)+row('Janela','R'+(plan?.targetRound||r.round))+row('Demurrage por rodada',usd(o.demurrage_usd_round))+row('Status',status)+(plan?row('Volume carregado',ton(plan.shipped_t))+row('BID vinculado',plan.linkedBidRound?'R'+plan.linkedBidRound:'Sem vínculo'):'');
- openDialog(shipName(o.id)+' · '+o.label,'<div class="vessel-sheet">'+image+'<div>'+fields+'</div></div><p class="muted">Embarcação fictícia do jogo. Posição, nome e foto são ilustrativos; não há IMO, velocidade ou ETA reais cadastrados.</p>',button('dialog-close','Fechar')+(!plan&&!confirmed&&availablePorts.length?button('map-offer','Selecionar frete','primary','data-kind="ocean" data-id="'+esc(o.id)+'"'):plan&&!plan.shipComplete&&!plan.linkedBidRound?button('map-book','Vincular BID','primary'):''));
+ openDialog(shipName(o.id)+' · '+o.label,'<div class="vessel-sheet"><div>'+image+vesselLoading(plan,o.capacity_t)+'</div><div>'+fields+'</div></div><p class="muted">Embarcação fictícia do jogo. Posição, nome e foto são ilustrativos; não há IMO, velocidade ou ETA reais cadastrados.</p>',button('dialog-close','Fechar')+button('sea-route','Ver itinerário','','data-port="'+esc(plan?.port||availablePorts[0]||o.allowed_ports[0])+'"')+(!plan&&!confirmed&&availablePorts.length?button('map-offer','Selecionar frete','primary','data-kind="ocean" data-id="'+esc(o.id)+'"'):plan&&!plan.shipComplete&&!plan.linkedBidRound?button('map-book','Vincular BID','primary'):''));
  const img=dialog.querySelector('.vessel-photo img');img.onerror=()=>{img.hidden=true;dialog.querySelector('.vessel-fallback').hidden=false;};
 }
 function worldPin(xy,title,icon,label,sub,cls,fn){
- return L.marker(xy,{title,keyboard:true,riseOnHover:true,icon:L.divIcon({className:'tg-world-marker',html:'<div class="world-pin '+cls+'"><div class="world-icon">'+icon+'</div><div class="world-label">'+esc(label)+'<small>'+esc(sub)+'</small></div></div>',iconSize:[112,68],iconAnchor:[56,37]})}).on('click',fn).addTo(pins);
+ return L.marker(xy,{title,keyboard:true,riseOnHover:true,zIndexOffset:cls.includes('contracted')?1200:cls.includes('unavailable')?-300:0,icon:L.divIcon({className:'tg-world-marker',html:'<div class="world-pin '+cls+'"><div class="world-icon">'+icon+'</div><div class="world-label">'+esc(label)+'<small>'+esc(sub)+'</small></div></div>',iconSize:[112,68],iconAnchor:[56,37]})}).on('click',fn).addTo(pins);
 }
 const exchangeIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12L16 4L29 12ZM6 14H26M8 14V25M14 14V25M20 14V25M26 14V25M4 27H28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const vesselIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L27 22L16 28L5 22Z" fill="currentColor"/><path d="M16 7V21M10 22H22" stroke="#34516a" stroke-width="2" fill="none"/></svg>';
@@ -455,7 +489,7 @@ function drawPins(){
  const r=engine.current(),confirmed=engine.state.confirmed.exw[r.round];
  if(mapView==='chicago'){worldPin(chicago,'CBOT Chicago',exchangeIcon,'CBOT',fmt(r.cbot_cent_bu,2)+' c/bu','exchange',marketDetails);return;}
  if(mapView==='china'){r.china_offers.forEach((o,i)=>{const b=engine.state.confirmed.china[r.round];worldPin(chinaPoints[i%chinaPoints.length],o.label,bidIcon,o.label,basis(o.basis_cent_bu),'bid '+(b?.id===o.id?'contracted':b?'unavailable':''),()=>bidDetails(o));});return;}
- if(mapView==='ocean'){r.ocean_freight.forEach((o,i)=>{const plan=Object.values(engine.state.freightPlansByPort).find(p=>p.contractRound===r.round&&p.id===o.id);worldPin(plan?portCoords[plan.port]:shipPoints[i%shipPoints.length],shipName(o.id)+' '+o.label,vesselIcon,shipName(o.id),usd(o.usd_t)+'/t','vessel '+(plan?'contracted':''),()=>shipDetails(o,plan));});for(const plan of Object.values(engine.state.freightPlansByPort).filter(p=>p.contractRound!==r.round)){worldPin(portCoords[plan.port],shipName(plan.id)+' R'+plan.contractRound,vesselIcon,shipName(plan.id),plan.shipComplete?'Executado':'R'+plan.contractRound+' · '+ton(plan.shipped_t),'vessel contracted',()=>shipDetails(plan,plan));}}
+ if(mapView==='ocean'){r.ocean_freight.forEach((o,i)=>{const plan=Object.values(engine.state.freightPlansByPort).find(p=>p.contractRound===r.round&&p.id===o.id);worldPin(plan?shipPinLocation(plan):shipPoints[i%shipPoints.length],shipName(o.id)+' R'+r.round+' '+o.label,vesselIcon,shipName(o.id)+' · R'+r.round,plan?shipPinText(plan):usd(o.usd_t)+'/t','vessel '+shipPinState(plan,!!engine.state.confirmed.ocean[r.round]||!o.allowed_ports.some(p=>!engine.state.freightPlansByPort[p])),()=>shipDetails(o,plan));});for(const plan of Object.values(engine.state.freightPlansByPort).filter(p=>p.contractRound!==r.round)){worldPin(shipPinLocation(plan),shipName(plan.id)+' R'+plan.contractRound,vesselIcon,shipName(plan.id)+' · R'+plan.contractRound,shipPinText(plan),'vessel '+shipPinState(plan),()=>shipDetails(plan,plan));}}
  if(mapView==='brazil')for(const o of r.offers_exw){
   const selectedNow=tab==='exw'&&String(o.id)===selected,bought=confirmed?.id===o.id;
   const content='<div class="campaign-money '+(selectedNow?'selected ':'')+(bought?'confirmed':'')+'"><div class="campaign-money-icon">'+(bought?'✓':'$')+'</div><div class="campaign-money-name">'+esc(o.city)+'<small>R$ '+fmt(o.price_brl_saca,2)+'</small></div></div>';
@@ -465,7 +499,7 @@ function drawPins(){
 }
 $('map-style').addEventListener('change',e=>setMapStyle(e.target.value));
 window.addEventListener('resize',()=>{if(map&&$('map')){map.invalidateSize({pan:false});if(routeBounds?.isValid())fitVisible(routeBounds);else generalMap();}});
-function clearRoute(){routeVersion++;if(routeReq){routeReq.abort();routeReq=null;}if(routeLayer)routeLayer.clearLayers();routeType='';routeBounds=null;if($('map-note'))$('map-note').textContent='Selecione uma origem e um corredor para visualizar a rota. Tarifas são simuladas.';}
+function clearRoute(){routeVersion++;if(routeReq){routeReq.abort();routeReq=null;}if(routeLayer)routeLayer.clearLayers();routeType='';routeBounds=null;if(map)map.setMinZoom(3);if($('map-note'))$('map-note').textContent='Selecione uma origem e um corredor para visualizar a rota. Tarifas são simuladas.';}
 async function showRoute(o,p){
  clearRoute();if(!map||!routeLayer||!portCoords[p])return;
  const version=routeVersion,from=o.coordinates,to=portCoords[p];routeType='reference';
@@ -476,7 +510,7 @@ async function showRoute(o,p){
  }catch(e){if(version===routeVersion&&$('map-note'))$('map-note').textContent='Rota rodoviária indisponível. Linha tracejada é ligação ilustrativa, não distância rodoviária.';}finally{clearTimeout(timeout);if(routeReq===c)routeReq=null;}
 }
 function renderMarket(){
- const r=engine.current(),b=engine.book(),a=engine.accounting();$('guided-market').innerHTML='<span>CBOT <strong>'+fmt(r.cbot_cent_bu,2)+' c/bu</strong></span><span>USDBRL <strong>'+fmt(r.usd,4)+'</strong></span>';$('market-metrics').innerHTML=metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Exposição líquida',b.positionLabel)+metric('Resultado + MTM físico',usd(a.economicPnl));$('headline').textContent=r.headline;$('news').textContent=r.news;$('news-round').textContent=String(r.round).padStart(2,'0');$('guided-rounds').innerHTML='<span>RODADA</span>'+Array.from({length:data.rules.rounds},(_,i)=>'<span class="round-chip '+(i+1===r.round?'active':i+1<r.round?'done':'')+'" aria-label="Rodada '+(i+1)+'" '+(i+1===r.round?'aria-current="step"':'')+'>'+(i+1<r.round?'✓':i+1)+'</span>').join('');
+ const r=engine.current(),b=engine.book(),a=engine.accounting();$('guided-market').innerHTML='<span>CBOT <strong>'+fmt(r.cbot_cent_bu,2)+' c/bu</strong></span><span>USDBRL <strong>'+fmt(r.usd,4)+'</strong></span>';$('market-metrics').innerHTML=metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Exposição líquida',b.positionLabel)+metric('Resultado + MTM físico',usd(a.economicPnl));$('headline').textContent=r.headline;$('news').textContent=r.news;$('news-round').textContent=String(r.round).padStart(2,'0');updateRegionBrief();$('guided-rounds').innerHTML='<span>RODADA</span>'+Array.from({length:data.rules.rounds},(_,i)=>'<span class="round-chip '+(i+1===r.round?'active':i+1<r.round?'done':'')+'" aria-label="Rodada '+(i+1)+'" '+(i+1===r.round?'aria-current="step"':'')+'>'+(i+1<r.round?'✓':i+1)+'</span>').join('');
  $('ports').innerHTML='<h3>Corredores de exportação</h3>'+table(['Porto','Basis FOB','Originado','Estoque aberto'],engine.ports.map(p=>[p.label,basis(r.basis_porto[p.key]),ton(b.portVolumes[p.key]),ton(b.portOpenVolumes[p.key])]));
  updateStatus();
 }
@@ -508,7 +542,7 @@ function renderPanel(){
  if(phase!=='game')return;
  const r=engine.current(),rs=data.scenarios.find(s=>s.id===engine.state.scenarioId).rounds.slice(0,engine.state.round);
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
- $('drawer-title').textContent=tabs.find(x=>x[0]===tab)[1];$('panel').innerHTML=tab==='market'?'<h2>Leitura de mercado</h2>'+mobileMarket()+'<p>'+esc(r.news)+'</p><div class="guide">'+esc(r.decision_prompt)+'</div>'+chart(rs,'cbot_cent_bu','Chicago (c/bu)',0)+chart(rs,'usd','USDBRL',2)+button('tab','Comparar ofertas','primary','data-tab="exw"'):['exw','ocean','china'].includes(tab)?offerPanel():tab==='book'?bookPanel():pnlPanel();
+ $('drawer-title').textContent=tabs.find(x=>x[0]===tab)[1];$('panel').innerHTML=tab==='market'?'<h2>Leitura de mercado</h2>'+mobileMarket()+'<p>'+esc(r.news)+'</p><div class="guide">'+esc(r.decision_prompt)+'</div>'+chart(rs,'cbot_cent_bu','Chicago (c/bu)',0)+chart(rs,'usd','USDBRL',2)+marketHistory(rs)+button('news-center','Central de notícias')+button('tab','Comparar ofertas','primary','data-tab="exw"'):['exw','ocean','china'].includes(tab)?offerPanel():tab==='book'?bookPanel():pnlPanel();
  const actionable=['exw','ocean','china'].includes(tab)&&currentOffer()&&!engine.state.confirmed[tab][engine.state.round];$('contract-actions').innerHTML=actionable?button('discard','Descartar oferta')+button('commit','Confirmar contrato','primary'):'';
  if($('port')&&chosenPort){$('port').value=chosenPort;quote();}
  $('notice').textContent='';
@@ -526,7 +560,7 @@ function confirmRound(){
 function finishRound(){
  if(phase!=='game'||advancing)return;advancing=true;stopTimer();closeDialog();clearRoute();try{const finished=engine.advance();lastReport=engine.state.roundReports.at(-1);phase='feedback';status('Rodada '+lastReport.round+' concluída · tempo pausado');
  const b=lastReport.book,a=lastReport.accounting,events=lastReport.events;
- openDialog('Fechamento · rodada '+lastReport.round,'<div class="metrics">'+metric('Navios executados (acum.)',b.completeFlowCount)+metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Resultado contabilizado',usd(a.realizedPnl))+metric('Demurrage acumulado',usd(a.demurrage))+'</div>'+table(['Evento','Porto','Volume / custo'],events.map(e=>[{purchase:'Compra',sale:'Venda',freight:'Frete',link:'Vínculo',loading:'Carregamento',execution:'Execução',demurrage:'Demurrage'}[e.type]||e.type,e.port?portName(e.port):'—',e.volume_t?ton(e.volume_t):e.cost_usd!=null?usd(e.cost_usd):'—']))+'<div class="guide">'+esc(b.openSaleVolume>b.inventoryVolume?'Há vendas pendentes superiores ao estoque total. Revise a exposição e os corredores.':b.loadedPendingT?'Há carga parcial sem receita reconhecida. Complete o navio no porto vinculado.':events.length?'Revise as decisões, os custos e a posição por porto antes de contratar novos volumes.':'Nenhuma operação registrada nesta rodada. Avalie o contexto antes de operar.')+'</div>',button('continue-round',finished?'Ver resultado final':'Iniciar rodada '+engine.state.round,'primary'));
+ openDialog('Fechamento · rodada '+lastReport.round,'<div class="metrics">'+metric('Navios executados (acum.)',b.completeFlowCount)+metric('Estoque não liquidado',ton(b.inventoryVolume))+metric('Resultado contabilizado',usd(a.realizedPnl))+metric('Demurrage acumulado',usd(a.demurrage))+'</div>'+table(['Evento','Porto','Volume / custo'],events.map(e=>[{purchase:'Compra',sale:'Venda',freight:'Frete',link:'Vínculo',loading:'Carregamento',execution:'Execução',demurrage:'Demurrage'}[e.type]||e.type,e.port?portName(e.port):'—',e.volume_t?ton(e.volume_t):e.cost_usd!=null?usd(e.cost_usd):'—']))+'<h3>Diagnóstico da mesa</h3>'+TGIntelligence.feedback(data.scenarios.find(s=>s.id===engine.state.scenarioId).rounds[lastReport.round-1],lastReport,engine.state,engine.ports,data.rules).map(x=>'<section class="desk-insight '+x.kind+'"><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p></section>').join(''),button('continue-round',finished?'Ver resultado final':'Iniciar rodada '+engine.state.round,'primary'));
  }catch(e){phase='game';advancing=false;notice(e.message);startClock();}}
 dialog.addEventListener('cancel',e=>{if(phase==='feedback')e.preventDefault();});
 function continueRound(){if(phase!=='feedback')return;closeDialog();advancing=false;if(engine.state.finished){result();return;}phase='game';tab='market';selected=null;chosenPort='';refresh();changeView('brazil');startClock();}
@@ -557,6 +591,8 @@ function act(b){const a=b.dataset.act;
  if(phase!=='game')return;
  if(a==='tab'){tab=b.dataset.tab;selected=null;chosenPort='';clearRoute();refresh();if(tab==='exw'||tab==='ocean'||tab==='china')changeView(tab==='exw'?'brazil':tab);document.querySelector('.drawer-scroll').scrollTop=0;}
  if(a==='map-view'){changeView(b.dataset.view);}
+ if(a==='news-center'){newsCenter();}
+ if(a==='sea-route'){seaItinerary(b.dataset.port);}
  if(a==='map-offer'){closeDialog();tab=b.dataset.kind;selected=b.dataset.id;chosenPort='';clearRoute();refresh();changeView(tab);document.querySelector('.drawer-scroll').scrollTop=0;}
  if(a==='map-book'){closeDialog();tab='book';selected=null;chosenPort='';refresh();document.querySelector('.drawer-scroll').scrollTop=0;}
  if(a==='select'){selected=b.dataset.id;chosenPort='';clearRoute();renderPanel();drawPins();}
