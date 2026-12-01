@@ -12,8 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check commercial-engine.js && node --check guided-academy.js && node --check guided.js && node --check scenarios.js
-      - run: node --test tests/guided-commercial.test.cjs tests/guided-academy.test.cjs
+      - run: node --check commercial-engine.js && node --check guided-academy.js && node --check guided.js && node --check scenarios.js && node --check guided-admin.js && node --check guided-admin-model.js
+      - run: node --test tests/guided-commercial.test.cjs tests/guided-academy.test.cjs tests/guided-admin.test.cjs
   browser:
     runs-on: ubuntu-latest
     steps:

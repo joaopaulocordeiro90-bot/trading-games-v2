@@ -8,3 +8,8 @@ Mesa: mapa Leaflet com origens e cinco portos de referência, rota OSRM quando d
 Scorecard provisório (não aprova nem desbloqueia): 25 originação (competitividade relativa entre ofertas elegíveis do mesmo porto/rodada, ponderada por volume); 25 margem contabilizada (teto a 5% da receita); 20 risco residual; 15 utilização da capacidade; 15 conclusão/pontualidade. Sem negócios, sem nota. Pesos e limiar de margem precisam de calibração pedagógica. Não equivale a avaliação de trader real.
 
 Não inclui Admin, hedge executado, MTM de vendas/fretes em aberto, arbitragem multicommodity, novos cenários ou certificação de tarifários. Teste browser usa cartografia e resposta OSRM controladas para tornar a regressão reprodutível; não comprova disponibilidade real dos serviços externos.
+
+## V2.3
+Admin local em guided-admin.html: parâmetros, rodada, preços, volumes, fretes, BIDs, notícias, penalidades e tempo; importação/exportação JSON e prévia isolada por sessão. Sem autenticação de servidor, escrita remota ou publicação. Geografia, IDs, capacidade e regras estruturais protegidos pelo validador. A Academy usa sempre a base didática padrão. Glossário ampliado para 82 entradas.
+
+Scorecard: referência de margem alterada de 5% para 8%; risco considera frete não executado e pico short nos fechamentos. Casos: operação completa 96; atrasada 85; excedente 77; apenas estoque 24; frete isolado 0; venda e frete sem lastro 0; sem negócios sem nota. Calibração simulada, não validação profissional externa.
