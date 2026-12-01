@@ -1,10 +1,11 @@
 /* Local scenario editor policy. No writes to repository or production storage. */
 (function(root){
 'use strict';
-const key='tg_guided_admin_preview_v28b',draftKey='tg_guided_admin_draft_v28b';
+const key='tg_guided_admin_preview_v29',draftKey='tg_guided_admin_draft_v29';
 const clone=o=>JSON.parse(JSON.stringify(o));
 function validateDraft(d,base){
  if(d.rules?.inland_freight_currency!==base.rules?.inland_freight_currency)throw Error('Moeda da base incompatível. Importe a versão BRL V2.8; rascunhos USD anteriores não são sobrescritos.');
+ if(d.rules.multimodal!==base.rules.multimodal||d.rules.allow_partial_purchase!==base.rules.allow_partial_purchase)throw Error('Regras de multimodalidade e volume fixas neste cenário.');
  root.TGCommercial.validate(d);
  const fail=msg=>{throw Error(msg)};
  if(d.scenarios.length!==1||d.scenarios[0].active===false)fail('Esta edição suporta um cenário ativo.');
@@ -21,7 +22,7 @@ function validateDraft(d,base){
   for(const k of ['offers_exw','ocean_freight','china_offers']){
    if(r[k].length!==b[k].length||r[k].some((v,j)=>v.id!==b[k][j].id))fail('Rodada '+r.round+': IDs e quantidade de ofertas fixos.');
   }
-  for(const [j,o] of r.offers_exw.entries()){const old=b.offers_exw[j];if(o.city!==old.city||o.uf!==old.uf||JSON.stringify(o.coordinates)!==JSON.stringify(old.coordinates))fail('Geografia auditada fixa; altere apenas fornecedor e parâmetros comerciais.');}
+  for(const [j,o] of r.offers_exw.entries()){const old=b.offers_exw[j];const shape=o=>(o.rail_options||[]).map(m=>[m.id,m.port,m.terminal,m.source,m.source_round]);if(JSON.stringify(shape(o))!==JSON.stringify(shape(old)))fail('Corredores ferroviários fixos; edite somente tarifas.');if(o.city!==old.city||o.uf!==old.uf||JSON.stringify(o.coordinates)!==JSON.stringify(old.coordinates))fail('Geografia auditada fixa; altere apenas fornecedor e parâmetros comerciais.');}
   if(['venc_cbot','venc_cambio','delivery_month','shipment_month','reference_date','session_kind'].some(k=>r[k]!==b[k]))fail('Vencimentos e janelas de referência fixos neste cenário.');
   if(r.saca_to_t!==b.saca_to_t||r.conv_centbu_to_usd_t!==b.conv_centbu_to_usd_t)fail('Conversões físicas fixas.');
  }

@@ -25,7 +25,7 @@ function score(engine,data){
  const clamp=x=>Math.max(0,Math.min(1,x)),sum=(xs,fn)=>xs.reduce((s,x)=>s+fn(x),0);
  const purchases=Object.entries(st.confirmed.exw);
  const volume=b.originVol;
- const weighted=sum(purchases,([key,o])=>{const r=rounds[Number(key)-1],eligible=r.offers_exw.filter(v=>Number.isFinite(v.inland_by_corridor[o.corredor]));const f=v=>v.price_brl_saca/r.saca_to_t/r.usd+root.TGCommercial.freightUsd(v,o.corredor,r,data.rules)+data.rules.fobbing_usd_t;const best=Math.min(...eligible.map(f)),worst=Math.max(...eligible.map(f));return o.volume_t*(worst-best<1e-8?1:clamp((worst-o.cost_usd_t)/(worst-best)));});
+ const weighted=sum(purchases,([key,o])=>{const r=rounds[Number(key)-1],eligible=r.offers_exw.filter(v=>Number.isFinite(v.inland_by_corridor[o.corredor]));const vals=eligible.flatMap(v=>root.TGCommercial.logistics(v,o.corredor,r,data.rules).map(m=>v.price_brl_saca/r.saca_to_t/r.usd+(m.id==='road'?root.TGCommercial.freightUsd(v,o.corredor,r,data.rules):m.brl_t/r.usd)+data.rules.fobbing_usd_t));const best=Math.min(...vals),worst=Math.max(...vals);return o.volume_t*(worst-best<1e-8?1:clamp((worst-o.cost_usd_t)/(worst-best)));});
  const sold=b.soldVol,capacity=b.freightTotalVol,executed=a.executedVolume,committed=Math.max(sold,capacity,volume);
  const completed=Object.values(st.freightPlansByPort).filter(p=>p.shipComplete),all=Object.values(st.freightPlansByPort);
  const onTime=completed.filter(p=>p.shippedRound<=p.targetRound).length;
