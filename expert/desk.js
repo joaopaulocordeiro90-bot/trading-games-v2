@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),A=ExpertAc
  labels={barcarena:'Barcarena',itaqui:'Itaqui',santos:'Santos',paranagua:'Paranaguá',riogrande:'Rio Grande'},
  tabs=['Originação','Frete marítimo','Venda CFR','Contratos','Risco','P&L'],
  key='tg.expert.v1.', rulesText='<h2>Regras da mesa</h2><p>Dez sessões. O relógio continua ao sair. Ao zerar, a sessão fecha. Ordens confirmadas são firmes. Preços, crédito e eventos são simulados.</p><p>Compra parcial em toneladas inteiras. A soja e o frete interno em reais são liquidados na próxima abertura. Na R10, a liquidação é imediata. O fobbing é em dólar. O caixa disponível já deduz compras, fretes contratados e margem.</p><p>Cada bid e cada frete admitem um fechamento. Navios de 120 mil t têm desconto de US$ 1,25/t no frete e US$ 1/t no CFR. A diária por rodada sobe 75%. Vincule venda e navio de mesmo volume em Contratos. O estoque carrega em FIFO por porto no fechamento, a partir da janela contratada. Em parada, o porto não carrega.</p><p>Demurrage por rodada após a janela, inclusive sem vínculo. Na R10, cada venda pendente custa US$ 5 milhões. Frete sem execução custa o valor integral mais US$ 1,5 milhão por navio. Estoque residual fica marcado a FOB.</p><p>O hedge é sintético, com ajuste por rodada e encerramento na R10. A posição alvo substitui a anterior. Não há corretagem, juros ou liquidação compulsória. O limite bloqueia novos desembolsos. Os ajustes de mercado podem gerar déficit.</p><p>Nota final de 0 a 100. Execução vale 40, risco 30 e resultado 30. Sem embarque, nota zero.</p>';
-let role,player,priv,base,presets,pub,custom,user,vault,game,match,deadline,tab=0,chosen=0,port='santos',mode='road',map,route,rail,working=false,noticeTimer,confirmAction,view='login',storeId,lastRaw;
+let player,priv,base,presets,pub,custom,user,vault,game,match,deadline,tab=0,chosen=0,port='santos',mode='road',map,route,rail,working=false,noticeTimer,confirmAction,view='login',storeId,lastRaw;
 const get=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Falha ao carregar '+url);return r.json()};
 function notice(msg){let el=$('toast');el.textContent=msg;el.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.hidden=true,4800)}
 function popup(body,yes,label='Confirmar'){
@@ -45,7 +45,7 @@ function login(){
    }catch{throw Error('Chave incorreta. Confira o perfil selecionado.')}
    base=await get('data/guided/gameData.multimodal.json');
    TGCommercial.validate(base);presets=access.presets.map(E.validate);pub=access.pub;priv=admin?.priv;
-   role=profile;user=who;
+   user=who;
    storeId=key+'ledger.'+encodeURIComponent(user);lastRaw=localStorage.getItem(storeId);
    vault=lastRaw?await A.open(player,JSON.parse(lastRaw)):{history:[]};
    custom=null;
@@ -123,7 +123,7 @@ function desk(){
  const r=game.now(),s=game.s,k=game.stats(),e=match.c.events[s.i-1];
  const shocks=[['Rodo',e.road,'%'],['Marítimo',e.ocean,' US$/t'],['CFR',e.bid,' ¢/bu'],['USD',e.fx,'%'],['CBOT',e.cbot,' ¢/bu']].filter(a=>a[1]).map(a=>a[0]+' '+signed(a[1])+a[2]);
  app.innerHTML='<div class="desk"><header>'+logo+'<div class="rounds">'+Array.from({length:10},(_,j)=>'<b class="'+(s.i===j+1?'current':s.i>j+1?'past':'')+'">'+(j+1)+'</b>').join('')+'</div><div class="row"><b id="clock"></b>'+btn('theme','◐','icon')+btn('rules','Regras')+btn('lobby','Sala')+btn('next',s.i===10?'Encerrar':'Avançar →','primary')+'</div></header><div class="ticker">'+metric('Soja H27 · ¢/bu',f(r.cbot_cent_bu,2))+metric('USD/BRL',f(r.usd,4))+metric('Estoque',t(k.vol))+metric('Embarcado / meta',f(k.shipped/1000)+' / '+match.c.goal*60+' mil t')+metric('Crédito + caixa livre',usd(k.free),k.free<0?'loss':'')+metric('P&L econômico',usd(k.pnl),cls(k.pnl))+'</div><div class="workspace"><section class="geo"><div id="map"></div><div class="caption">EXW em R$/sc · FOB em ¢/bu · Traços indicativos</div><div class="wire"><small>R'+s.i+' &nbsp; / &nbsp; '+esc(match.c.name)+' &nbsp; • &nbsp; SIMULAÇÃO</small><h3>'+esc(r.headline)+'</h3>'+(r.stop?'<strong class="loss">Embarques suspensos em '+labels[r.stop]+' nesta rodada.</strong>':'')+'<p>'+esc(r.news)+'</p>'+(shocks.length?'<b>Ajustes sobre a base · '+shocks.join(' / ')+'</b>':'')+'</div></section><section class="trade"><nav id="tabs"></nav><div id="panel"></div></section></div></div>';
- panel();renderMap();clock();
+ panel();if(typeof L!=='undefined'){renderMap()}else{$('map').textContent='Mapa indisponível. Utilize a lista de ofertas.'}clock();
  if(!rail)get('data/campaign/rail-corridors.geojson').then(x=>{rail=x;drawRoute()}).catch(()=>{});
 }
 const sizes=()=>'<label>Volume<select id="size">'+opt(60000,'60.000 t')+opt(120000,'120.000 t')+'</select></label>';
@@ -137,8 +137,8 @@ function panel(){
   const routes=game.routes(o,port);if(!routes.some(a=>a.id===mode))mode='road';
   const n=game.remaining(o),q=game.cost(o,port,mode);
   p.innerHTML='<div class="split row"><h2>Ofertas EXW</h2><small>SOJA &nbsp; / &nbsp; R'+s.i+'</small></div><div class="offers">'+r.offers_exw.map((a,i)=>btn('origin:'+i,'<span>'+a.city+' <small>'+a.uf+'</small></span><span>'+t(game.remaining(a))+'</span><b>R$ '+f(a.price_brl_saca,2)+'</b>',i===chosen?'active':'')).join('')+'</div><h3>'+esc(o.label)+'</h3><div class="fields"><label>Porto<select id="port">'+ports.map(a=>opt(a.key,a.label,port)).join('')+'</select></label><label>Modal<select id="mode">'+routes.map(a=>opt(a.id,a.label,mode)).join('')+'</select></label>'+field('qty','Volume em t',n,1,n)+'</div><div class="summary">'+metric('Frete interno / t','R$ '+f(q.inlandBrlT,2))+metric('FOB / t','US$ '+f(q.fobUsdT,2))+metric('Basis ¢/bu',signed(q.originBasis,1))+'</div>'+(mode!=='road'?'<p>Rodo R$ '+f(q.logistics.feeder_brl_t,2)+' + ferro R$ '+f(q.logistics.rail_brl_t,2)+'/t</p>':'')+(n?btn('buy','Comprar soja','primary wide'):'<p>Oferta esgotada.</p>');
-  $('port').onchange=e=>{port=e.target.value;mode='road';panel()};
-  $('mode').onchange=e=>{mode=e.target.value;panel()};
+  $('port').onchange=e=>{const qty=$('qty').value;port=e.target.value;mode='road';panel();$('qty').value=qty};
+  $('mode').onchange=e=>{const qty=$('qty').value;mode=e.target.value;panel();$('qty').value=qty};
  }else if(tab===1||tab===2){
   const ocean=tab===1;
   p.innerHTML='<h2>'+(ocean?'Frete marítimo':'Bids CFR China')+'</h2><div class="fields">'+sizes()+(ocean?'<label>Início do embarque<select id="target">'+Array.from({length:11-s.i},(_,j)=>opt(j+s.i,'Rodada '+(j+s.i))).join('')+'</select></label>':'')+'</div><p>Norte da China · MAR/27 · contratos em US$/t</p><div id="quotes"></div>';
@@ -207,7 +207,7 @@ async function place(order,auto=false){
   deadline=(auto?deadline:Date.now())+match.c.seconds*1000;chosen=0;mode='road';
  }
  await persist();
- if(game.s.done)result();else{desk();if(!auto)notice(order.type==='next'?'Sessão encerrada.':'Ordem confirmada.')}
+ if(game.s.done)result();else{desk();if(matchMedia('(max-width:860px)').matches&&order.type!=='next')$('tabs').scrollIntoView();if(!auto)notice(order.type==='next'?'Sessão encerrada.':'Ordem confirmada.')}
 }
 function clock(){
  if(view!=='desk'||!$('clock'))return;
@@ -236,6 +236,7 @@ async function action(code){
  if(cmd==='rules')return popup(rulesText);
  if(cmd==='theme'){document.body.classList.toggle('dark');localStorage.setItem(key+'dark',document.body.classList.contains('dark')?'1':'0');return}
  if(cmd==='logout')return location.reload();
+ if(cmd==='lobby'&&view==='desk')return popup('<h2>Voltar à sala?</h2><p>A partida está salva neste navegador. O relógio continua correndo e as rodadas vencidas serão processadas na retomada.</p>',lobby,'Voltar à sala');
  if(cmd==='lobby')return lobby();
  if(cmd==='import')return $('file').click();
  if(cmd==='export'&&priv){const x=localStorage.getItem(key+'custom');if(!x)throw Error('Salve um cenário primeiro.');return download('Cenario_Expert.json',JSON.parse(x))}

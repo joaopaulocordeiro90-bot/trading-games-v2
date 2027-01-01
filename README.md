@@ -1,19 +1,21 @@
-# Trading Games 2.0 — base independente de desenvolvimento
+# Trading Games 2.0
 
-Repositório independente. A V1 permanece intacta. Base comercial: da4670e9d1e21cdaaee341b2440e19a4da66deeb.
+[Portal](https://joaopaulocordeiro90-bot.github.io/trading-games-v2/) · [Iniciante V3.0.1](guided.html) · [Expert 1.0](expert.html)
 
-- Portal V7 preservado (alteração exclusiva dos destinos de navegação).
-- L1: mapa original, motor de cálculo e score extraídos sem a tela legada.
-- L2/L3: arquivos aprovados reaproveitados.
-- Iniciante e Expert: primeira interface nativa funcional, usando os dados originais e funções de custo, FIFO, MTM, demurrage, P&L e resultado extraídas da V1.
-- Expert: prévia técnica **sem PIN**, bloqueada no site hospedado até migrar a autenticação. Disponível para desenvolvimento em localhost. Admin permanece pendente; não editar dados de produção a partir desta prévia.
-- Testes executados no motor: compra, BID, vínculo, FIFO, restrição de corredor, prazo de embarque e caso aprovado L1. Testes completos de navegador, regressão econômica dos dois modos, admin e temas ainda pendentes.
-- Progresso usa as mesmas chaves de localStorage; em GitHub Pages do mesmo domínio pode compartilhar progresso. Não pressupor portabilidade entre domínios/navegadores.
+Simulador educacional de originação e exportação de soja. As cotações e os custos dos cenários são simulados. A V1 permanece em repositório independente.
 
-## Executar localmente
+## Modos
 
-`python -m http.server 8080`, abrir http://localhost:8080/. O mapa utiliza Leaflet local e tiles Esri via rede.
+- Campanha com os três níveis preservados.
+- [Iniciante V3.0.1](docs/guided-final-audit-v3.0.1.md) com Academy e feedback por sessão.
+- [Expert 1.0](docs/expert-v1.md) com três cenários, administração local, hedge sintético, contratos por navio e relatório final. O portal abre a tela de acesso. O organizador fornece as chaves por perfil fora do repositório.
 
-## Publicação
+## Execução
 
-GitHub Pages deve ser configurado em Settings → Pages → Deploy from a branch → main / (root). Esta base ainda não está homologada para produção.
+Use HTTPS ou inicie um servidor com `python -m http.server 8080 --bind 127.0.0.1` e acesse [localhost](http://localhost:8080/). O carregamento direto do arquivo HTML não é suportado. Leaflet é local e o mapa base depende da rede. O histórico do Expert é específico do navegador, origem e apelido.
+
+## Verificação
+
+Execute `node --test tests/*.test.cjs` com Node 22. Os fluxos de navegador usam Playwright com Chromium. Execute `node tests/expert-browser.cjs` e `node tests/guided-browser.cjs`. As rotinas de automação não precisam de chaves reais.
+
+O GitHub Pages publica a raiz da main. Revise os testes de cada modo antes de integrar mudanças. Nunca inclua credenciais ou dados comerciais confidenciais no repositório.

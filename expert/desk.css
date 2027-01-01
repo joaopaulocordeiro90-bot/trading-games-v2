@@ -149,3 +149,4 @@ nav button{padding:6px;font-size:12px;flex:1 0 30%}
 .leaflet-tooltip{font-size:10px}
 }
 @media print{header,button,#toast{display:none!important}.wrap{padding:0}.reports{display:block}.card{break-inside:avoid;box-shadow:none}.scroll{overflow:visible}body{background:white;color:black}.metric strong,table{font-size:11px}}
+@media(max-width:860px){#toast{width:max-content;max-width:92vw;pointer-events:none}.trade nav{scroll-margin-top:8px}}
