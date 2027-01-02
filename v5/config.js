@@ -1,0 +1,1 @@
+globalThis.TG_ENDPOINT='';
