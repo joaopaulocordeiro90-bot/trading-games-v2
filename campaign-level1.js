@@ -150,7 +150,8 @@ function renderCampaignResultScreen() {
   screen.innerHTML = `
     <section class="campaign-shell">
       <div class="campaign-card campaign-card-xl">
-        <div class="campaign-kicker">LEVEL 1 — RESULTADO FINAL</div>
+        ${TGDesk.report('Campanha · Nível 1','<a href="./#campanha">Voltar à Campanha</a>')}
+        <div class="campaign-kicker">RESULTADO FINAL · NÍVEL 1</div>
         <h1>${verdict}</h1>
         <p class="campaign-lead">Operação simulada de originação, com destino e logística principal já definidos. Venda CFR China: +${level.fixedSaleBasisCentBu.toFixed(1)} c/bu · frete marítimo fixo: US$ ${level.fixedFreightUsdT.toFixed(2)}/t · fobbing: US$ ${level.fixedFobbingUsdT.toFixed(2)}/t.</p>
         <div class="campaign-metrics">
@@ -171,9 +172,9 @@ function renderCampaignResultScreen() {
         </div></details>
         <p class="campaign-lead" style="font-size:13px;margin-top:10px">Valores em c/bu, salvo volume. A margem indicada é didática e não inclui hedge executado, capital, custos financeiros, impostos ou marcação a mercado. Preços, volumes e venda são simulados.</p>
         <div class="campaign-actions">
-          <button class="campaign-btn campaign-btn-light" onclick="window.restartCampaignLevel()">Repetir level</button>
-          <button class="campaign-btn campaign-btn-light" onclick="window.backToCampaignMenu()">Voltar ao menu campanha</button>
-          ${result.approved && nextReady ? '<button class="campaign-btn campaign-btn-dark" onclick="window.backToCampaignMenu()">Próximo level</button>' : ''}
+          <button class="campaign-btn campaign-btn-light" onclick="window.restartCampaignLevel()">Repetir nível</button>
+          <button class="campaign-btn campaign-btn-light" onclick="window.backToCampaignMenu()">Voltar à Campanha</button>
+          ${result.approved && nextReady ? '<a class="campaign-btn campaign-btn-dark" href="./campaign-multimodal.html?level=2">Iniciar nível 2</a>' : ''}
         </div>
       </div>
     </section>
@@ -222,7 +223,7 @@ window.openCampaignMapRoundDialog=openCampaignMapRoundDialog;
 
 function nextRound(){
  if(state.round<getCampaignLevel(1).rounds){state.round++;state.campaign.l1Tab='market';setStage('r1_exw');window.TGRoundUI.splash(state.round);}
- else{const r=buildCampaignLevel1Result();saveCampaignL1Record(r);if(r.approved)setCampaignUnlockedLevel(Math.max(getCampaignUnlockedLevel(),2));setStage('campaign_result');}
+ else{const r=buildCampaignLevel1Result();saveCampaignL1Record(r);TGDesk.archive(1,r.scorecard.total,r.totalBoughtT,r.approved);if(r.approved)setCampaignUnlockedLevel(Math.max(getCampaignUnlockedLevel(),2));setStage('campaign_result');}
 }
 window.backToCampaignMenu=()=>location.assign('./#campanha');
 window.restartCampaignLevel=()=>location.reload();

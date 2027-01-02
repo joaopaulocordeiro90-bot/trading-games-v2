@@ -46,7 +46,7 @@ function shell(){
  '<div class="l1m-rounds" id="l1m-rounds"></div>'+
  '<div class="l1m-top-right"><div class="l1m-market" id="l1m-market"></div>'+
  '<select class="l1m-select" id="l1m-style" aria-label="Estilo do mapa"><option value="street">Ruas</option><option value="topo">Topográfico</option><option value="satellite">Satélite</option></select>'+
- '<button class="l1m-btn" data-l1m-action="back" type="button">Campanha</button></div></header>'+
+ ''+TGDesk.themeButton+'<button class="l1m-btn" data-l1m-action="back" type="button">Sair</button></div></header>'+
  '<section class="l1m-news" id="l1m-news"></section>'+
  '<aside class="l1m-side"><div class="l1m-side-head"><span class="l1m-eyebrow">Mesa de originação · Santos</span><h2>Escolha sua operação</h2><p>Uma decisão EXW por rodada · valores simulados</p></div>'+
  '<nav class="l1m-tabs" id="l1m-tabs"><button data-l1m-tab="market">Mercado</button><button data-l1m-tab="offers">Ofertas</button><button data-l1m-tab="book">Posição</button></nav>'+
@@ -192,7 +192,7 @@ function panel(){
  const lv=getCampaignLevel(1),bk=calculateCampaignBookSnapshot(),ls=state.campaign.l1Tab||'market';
  const b=bought(),s=b||chosen(),left=Math.max(0,Number(lv.targetVolumeT)-Number(bk.totalUsedT)),p=Number(bk.totalUsedT)/Math.max(1,Number(lv.targetVolumeT));
  const prev=state.round>1?getRoundData(state.round-1):null;
- el('l1m-rounds').innerHTML='<span>RODADA</span>'+[1,2,3,4,5].map(n=>'<span class="l1m-round '+(n===state.round?'active':n<state.round?'done':'')+'" title="Rodadas seguem a sequência obrigatória">'+(n<state.round?'✓':n)+'</span>').join('');
+ el('l1m-rounds').innerHTML=TGDesk.rounds(state.round,5,'l1m-round');
  el('l1m-market').innerHTML='<span>CBOT <strong>'+fmt(rd.cbot_cent_bu,2)+' ¢/bu</strong></span><span>USDBRL <strong>'+fmt(rd.usd,4)+'</strong></span>';
  const headline=String(rd.master_news||rd.market_headline||rd.news||'Observe as condições da rodada.');
  el('l1m-news').innerHTML='<div class="l1m-eyebrow">NOTÍCIA-MESTRE · RODADA '+state.round+'</div><h3>'+esc(headline)+'</h3><p>'+esc(rd.market_signal||'')+'</p>';
@@ -338,7 +338,7 @@ function onClick(e){
  const offer=e.target.closest('[data-l1m-offer]');if(offer){selectOffer(offer.dataset.l1mOffer);return;}
  const btn=e.target.closest('[data-l1m-action]');if(!btn)return;
  const action=btn.dataset.l1mAction;
- if(action==='back'){unmount();backToCampaignMenu();return;}
+ if(action==='back'){TGDesk.exit();return;}
  if(action==='news'){setStage('r1_news');return;}
  if(action==='partials'){openPartialsMenu();return;}
  if(action==='buy'){if(chosen()&&!bought()&&calculateCampaignBookSnapshot().missingT>0){openCampaignMapRoundDialog('purchase');}return;}
@@ -355,6 +355,7 @@ function onClick(e){
  if(action==='calculator'){calculator();return;}
  if(action==='route'){requestRoute();return;}
 }
+let stopSizing;
 function mount(){
  if(!isMapStage())return;
  let root=el(ROOT_ID);
@@ -364,6 +365,7 @@ function mount(){
   document.body.appendChild(root.firstElementChild);
   root=el(ROOT_ID);
   root.addEventListener('click',onClick);
+  stopSizing=TGDesk.size(root.querySelector('.l1m-top'));TGDesk.refresh();
   el('l1m-style').addEventListener('change',e=>{style=e.target.value;if(map)tile(style);else retryMap();});
  }
  // Start cartography independently; rendering a market panel must not block boot.
@@ -371,6 +373,7 @@ function mount(){
  try{panel();}catch(e){console.error('Level 1 — painel',e);}
 }
 function unmount(){
+ stopSizing?.();
  bootGeneration++;loadingLeaflet=false;destroyMap();
  const root=el(ROOT_ID);if(root)root.remove();
 }

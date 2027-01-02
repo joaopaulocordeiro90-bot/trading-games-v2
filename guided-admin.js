@@ -3,9 +3,7 @@
 const $=id=>document.getElementById(id),root=$('admin'),A=TGGuidedAdmin;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let base,draft,idx=0;
-function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('tg_portal_theme_v4',t)}catch(_){}}
-try{setTheme(localStorage.getItem('tg_portal_theme_v4')==='light'?'light':'dark')}catch(_){}
-$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+$('theme').onclick=TGDesk.toggle;
 const field=(label,path,val,type='number',extra='')=>'<label class="field">'+esc(label)+'<input type="'+type+'" data-path="'+esc(path)+'" value="'+esc(val)+'" '+(type==='number'?'step="any" ':'')+extra+'></label>';
 const area=(label,path,val)=>'<label class="field">'+esc(label)+'<textarea data-path="'+esc(path)+'">'+esc(val)+'</textarea></label>';
 const num=(path,v,nullable=false)=>'<input aria-label="'+esc(path)+'" type="number" step="any" data-path="'+esc(path)+'" '+(nullable?'data-nullable="1" placeholder="Indisponível"':'')+' value="'+esc(v)+'">';
