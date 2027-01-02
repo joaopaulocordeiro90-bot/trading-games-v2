@@ -54,3 +54,39 @@ test('Campeonato, ranking e replay preservado',async()=>{
  assert.equal(x.board[0].stages.length,2);
  assert.equal((await api({...admin,op:'read',replay:0},5)).view.lots.length,1);
 });
+test('Turma inteira · 20 convites, 4 mesas e resultado distinto por execução',async()=>{
+ const api=fixture(),x=await api({...base,format:'deadline',open:1,end:9999},0),id=x.id;
+ const admin={id,key:'admin'};
+ await api({...admin,op:'start',rev:1},2);
+ const students=x.roster.flatMap((team,i)=>team.members.map((m,j)=>({i,j,key:m.key})));
+ const many=await Promise.all(students.map(s=>api({op:'read',key:s.key,id},3)));
+ for(const [j,a] of many.entries()){
+  assert.equal(a.team,students[j].i);assert.equal(a.canPlay,!students[j].j);
+  assert.equal(a.view.market.cbot,many[0].view.market.cbot);assert.equal(a.rank,null);
+ }
+ const orders=win(4).record;
+ let v=0;
+ const key=students[0].key;
+ for(const cmd of orders)await api({op:cmd.type==='next'?'ready':'order',key,id,cmd,stage:0,version:v++},10+v);
+ const final=await api({...admin,op:'read'},10000);
+ assert.equal(final.rank[0].i,0);assert.ok(final.rank[0].score>70);assert.equal(final.rank[1].score,0);
+ assert.equal(final.view.history.length,orders.length);
+});
+test('Função de arbitragem empacotada · credencial do professor, convite e gravação com revisão em REST simulado',async()=>{
+ const vm=require('node:vm'),cp=require('node:child_process'),crypto=require('node:crypto');
+ const script=cp.execFileSync(process.execPath,['server/bundle.cjs'],{encoding:'utf8'});
+ const key='prof_'+crypto.randomBytes(32).toString('hex'),digest=crypto.createHash('sha256').update(key).digest('hex');
+ let handler,record;
+ const fetch=async(url,o)=>{
+  if(url.includes('tg_v5_admin'))return Response.json([{digest}]);
+  if(o.method==='POST'||o.method==='PATCH')record=JSON.parse(o.body);
+  return Response.json(record?[record]:[]);
+ };
+ vm.runInNewContext(script,{structuredClone,crypto:crypto.webcrypto,TextEncoder,Response,fetch,Deno:{env:{get:()=>''},serve:f=>{handler=f}}});
+ const call=async p=>(await handler(new Request('https://example.invalid/',{method:'POST',body:JSON.stringify(p)}))).json();
+ assert.ok((await call({...base,key:'prof_'+crypto.randomUUID()})).error);
+ const x=await call({...base,key});assert.ok(x.id);
+ const r=await call({op:'start',id:x.id,rev:1,key});assert.equal(r.status,'live');
+ const y=await call({op:'read',id:x.id,key:x.roster[1].members[3].key});
+ assert.equal(y.team,1);assert.equal(y.canPlay,false);assert.equal(y.roster,undefined);
+});

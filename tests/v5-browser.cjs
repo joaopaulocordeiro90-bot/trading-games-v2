@@ -33,6 +33,11 @@ const host=cp.spawn(process.execPath,['server/start.cjs'],{env:{...process.env,P
  await click(p,'sell');await ok(p);await p.getByText('Sem frete').first().waitFor();await click(p,'ship');await ok(p);await click(p,'link');await ok(p);
  await click(p,'tab:risk');await click(p,'neutral');await click(p,'hedge');await ok(p);await snap(p,'risk');
  const local=await page(true);await local.goto(url+'mesa.html#professor');await click(local,'enter');await click(local,'create');await click(local,'save');await local.waitForSelector('[data-a=start]');
+ const newPage=local.context().waitForEvent('page');await click(local,'visit:0:0');const desk=await newPage;desk.setDefaultTimeout(7000);
+ await desk.getByText('Aguarde a abertura',{exact:false}).waitFor();await click(local,'start');await ok(local);
+ await desk.bringToFront();await desk.waitForSelector('#qty');await click(desk,'buy');await ok(desk);
+ await desk.waitForFunction(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(x=>x.startsWith('tg5.room.')))).room.match.teams[0].log.length===1);
+ await desk.close();
  assert.deepEqual(err,[]);console.log('V5 browser passed');
  }catch(e){console.log(p.url(),(await p.locator('body').innerText()).slice(-450));throw e}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{host.kill();fs.rmSync(tmp,{recursive:true,force:true})});

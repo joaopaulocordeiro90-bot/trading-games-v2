@@ -1,14 +1,15 @@
-# Trading Games 2.0 · Interface V4.0
+# Trading Games 2.0 · V5.0
 
 [Portal](https://joaopaulocordeiro90-bot.github.io/trading-games-v2/) · [Iniciante V3.0.1](guided.html) · [Expert 1.0](expert.html)
 
 Simulador educacional de originação e exportação de soja. As cotações e os custos dos cenários são simulados. A V1 permanece em repositório independente.
 
-[Guia da interface V4.0](docs/ui-v4.md) · [Modalidades](https://joaopaulocordeiro90-bot.github.io/trading-games-v2/#modos)
+[Guia da V5 e da turma](docs/lancamento-v5.md) · [Serviço de competição](docs/servidor-v5.md) · [Modalidades](https://joaopaulocordeiro90-bot.github.io/trading-games-v2/#modos)
 
 ## Modos
 
-- Campanha com os três níveis preservados.
+- Campanha com 15 níveis, 136 rodadas e preservação dos recordes anteriores.
+- Competições ao vivo, por prazo e campeonato. A oficina local usa o mesmo navegador. Salas entre dispositivos dependem do serviço conectado.
 - [Iniciante V3.0.1](docs/guided-final-audit-v3.0.1.md) com Academy e feedback por sessão.
 - [Expert 1.0](docs/expert-v1.md) com três cenários, administração local, hedge sintético, contratos por navio e relatório final. O portal abre a tela de acesso. O organizador fornece as chaves por perfil fora do repositório.
 

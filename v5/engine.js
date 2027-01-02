@@ -4,7 +4,13 @@
 const {preset,count,titles}=Course;
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const sum=(xs,f)=>xs.reduce((s,x)=>s+f(x),0),clip=x=>Math.max(0,Math.min(1,x)),round=x=>Math.round(x*100)/100;
-const keys=['barcarena','itaqui','santos','paranagua','riogrande'];
+const coords={
+'Querência|MT':[-12.6093,-52.1828],'Mineiros|GO':[-17.5694,-52.5511],'Sinop|MT':[-11.85801,-55.50092],
+'Rio Verde|GO':[-17.7923,-50.9192],'Dourados|MS':[-22.2231,-54.8120],
+'Sapezal|MT':[-13.5429,-58.8145],'Jataí|GO':[-17.8790,-51.7217],
+'Maracaju|MS':[-21.6145,-55.1672],'Rondonópolis|MT':[-16.4673,-54.6372],
+'Sorriso|MT':[-12.5425,-55.7211],'Primavera do Leste|MT':[-15.5608,-54.2979]
+};
 function validate(c){
  check(Number.isInteger(c.id)&&c.id>0&&c.id<=17,'Cenário inválido.');
  ExpertEngine.validate(c);
@@ -74,7 +80,7 @@ function run(data,c,log=[]){
     const room=id===4?20000-sum(lots.filter(x=>x.r===roundNo),x=>x.t):goal;
     const max=Math.min(remaining(),room,cap);
     const locked=(small||guided)&&lots.some(x=>x.r===roundNo);
-    rows.push({id:o.id,port:p.key,modal:m.id,label:m.label,city:o.city,uf:o.uf,xy:o.coordinates||(o.lat?[o.lat,o.lng]:null),price:o.price_brl_saca,freight:small?f.freight:f.inlandBrlT,cost:small?f.cfrUsd:f.fobUsdT,basis:small?f.basis:f.originBasis,max:locked?0:max});
+    rows.push({id:o.id,port:p.key,modal:m.id,label:m.label,city:o.city,uf:o.uf,xy:o.coordinates||(o.lat?[o.lat,o.lng]:coords[o.city+"|"+o.uf]),price:o.price_brl_saca,freight:small?f.freight:f.inlandBrlT,cost:small?f.cfrUsd:f.fobUsdT,basis:small?f.basis:f.originBasis,max:locked?0:max});
    }
   }
   return rows;
@@ -93,8 +99,10 @@ function run(data,c,log=[]){
    if(small)lot=TGMulti.decision(level,roundNo,ref,modal,lots);
    else if(guided)g.buy(ref,port,{modal,volume_t:n});
    else g.act(op);
-   const best=Math.min(...rows.filter(x=>x.id===ref&&x.port===port).map(x=>x.freight));
-   regret+=n*(f.freight-best);extra+=n*Math.max(0,f.basis-Math.min(...rows.filter(x=>x.max>0).map(x=>x.basis)));
+   const sameRoute=rows.filter(x=>x.id===ref&&x.port===port);
+   const best=Math.min(...sameRoute.map(x=>x.freight));
+   const benchmark=Math.min(...sameRoute.map(x=>x.basis));
+   regret+=n*(f.freight-best);extra+=n*Math.max(0,benchmark-Math.min(...rows.filter(x=>x.max>0).map(x=>x.basis)));
    lots.push({...lot,t:n,r:roundNo,city:f.city,port,modal,basis:f.basis,cost:f.cost,freight:f.freight});
    desc='Compra · '+f.city+' → '+port+' · '+n+' t · '+f.label+' · US$ '+round(f.cost)+'/t';
   }else if(type==='sell'||type==='ship'){

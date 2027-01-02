@@ -62,7 +62,7 @@ function fit(points,animate=true){
  if(!map||!points.length)return;lastFit=points;const w=map.getSize().x,h=map.getSize().y,mobile=w<=760,side=$('campaign-l1-realmap').querySelector('.l1m-side'),news=$('multi-news');
  const root=$('campaign-l1-realmap').getBoundingClientRect(),header=root.top+($('campaign-l1-realmap').querySelector('.l1m-top').getBoundingClientRect().bottom-root.top),topNeed=(mobile?news.getBoundingClientRect().bottom:header)-root.top+12;
  const bottom=mobile?Math.min(side.offsetHeight+20,h*.56):65,right=mobile?22:Math.min(side.offsetWidth+32,w*.48),top=Math.max(20,Math.min(topNeed,h-bottom-95));
- map.fitBounds(L.latLngBounds(points).pad(.1),{paddingTopLeft:[25,top],paddingBottomRight:[right,bottom],maxZoom:7,animate,duration:.4});
+ map.fitBounds(L.latLngBounds(points).pad(.1),{paddingTopLeft:[25,top],paddingBottomRight:[right,bottom],maxZoom:7,animate:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches,duration:.4});
 }
 function clearRoutes(){routeVersion++;if(routeAbort){routeAbort.abort();routeAbort=null;}if(routeLayer)routeLayer.clearLayers();}
 function general(){clearRoutes();if(map)fit([...rd().offers_exw.map(o=>[o.lat,o.lng]),...Object.keys(level.terminals).map(termPoint),PORT],false);status();}

@@ -103,7 +103,7 @@ function fitSelectedRoute(bounds,animate=true){
  const right=mobile?20:Math.min((side?.offsetWidth||362)+32,w*.48);
  map.fitBounds(bounds.pad(.08),{
   paddingTopLeft:[left,top],paddingBottomRight:[right,bottom],
-  maxZoom:7,animate,duration:.45
+  maxZoom:7,animate:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches,duration:.45
  });
 }
 function general(){

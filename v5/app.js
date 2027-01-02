@@ -66,7 +66,7 @@ function clock(){
 }
 function apply(x,force=true){
  const old=room?.view?.round;room=x;roomId=x.id;offset=x.now-Date.now();team=x.team;
- const v=[x.id,admin?x.rev:x.version,x.stage,x.status,x.user?.captain,x.team,x.replay,x.canPlay,!!x.view].join('/');
+ const v=[x.id,admin||x.status==='finished'?x.rev:x.version,x.stage,x.status,x.user?.captain,x.team,x.replay,x.canPlay,!!x.view].join('/');
  if(v===version&&!force)return;
  version=v;
  if(admin){dashboard();return}
@@ -129,7 +129,7 @@ const teamLabel=()=>room?room.teamName+' · '+(room.user.captain?'Operador':'Aco
 const writeable=()=>!!level||room?.canPlay;
 const actions=()=>'<div class="actions">'+btn('backDesk','Voltar à mesa')+'</div>';
 function desk(){
- const v=view,k=v.k,r=v.result,m=v.market,done=v.done;
+ const v=view,k=v.k,r=v.result,m=v.market,done=v.done;document.body.classList.remove('maponly');
  if(done)return results();
  const tabs=[['buy','Ofertas'],...(v.id>3?[['book','Contratos']]:[]),...(v.flags.grain||v.flags.fx?[['risk','Risco']]:[]),['position','Posição'],['guide','Guia']];
  const bar='<div class="rounds5">'+Array.from({length:v.total},(_,j)=>'<span class="'+(j+1===v.round?'on':'')+'">'+(j+1<v.round?'✓':j+1)+'</span>').join('')+'</div>';
@@ -280,7 +280,7 @@ async function save(){
 }
 function dashboard(){
  const r=room,t=r.status,live=t==='live',deadline=r.format==='deadline';
- const controls=r.archived?btn('archive','Restaurar turma'):
+ const controls=r.replay!==r.stage?btn('admin:monitor','Voltar à etapa atual'):r.archived?btn('archive','Restaurar turma'):
  (t==='draft'?btn('start',deadline?'Liberar janela':'Iniciar etapa','solid'):live?(deadline?'':btn('pause','Pausar')+btn('advance','Avançar rodada')):t==='paused'?btn('resume','Retomar','solid'):r.stage+1<r.count?btn('nextStage','Preparar próxima etapa','solid'):'')+
  (live||t==='paused'?btn('finish','Encerrar etapa'):btn('archive','Arquivar'))+
  (t==='draft'&&!r.stage?btn('edit','Editar'):'');
@@ -319,7 +319,7 @@ async function action(code){
  if(a==='add'||a==='remove'){collect();if(a==='remove')draft.stages.splice(i,1);else if(draft.stages.length<8)draft.stages.push(Course.preset(9));else throw Error('Máximo de oito etapas.');stagesUI();return}
  if(a==='save')return save();
  if(a==='admin'){tabAdmin=b;if(stage!==undefined&&b!=='replay'){stage=undefined;return refresh(true)}return dashboard()}
- if(a==='projector'){stage=undefined;document.body.classList.toggle('projector');return dashboard()}
+ if(a==='projector'){stage=undefined;document.body.classList.toggle('projector');return refresh(true)}
  if(a==='inspect'){team=i;tabAdmin='replay';return refresh(true)}
  if(a==='copy'||a==='visit'){
   const token=room.id+'.'+room.roster[i].members[j].key;
@@ -396,7 +396,7 @@ async function boot(){
    const x=await api('read',{team,replay:stage});
    if(!busy&&id===roomId&&room?.rev===rev&&x.rev>=rev&&!draft){
     if(screen==='rank'&&!x.view?.done){room=x;$('root').querySelector('main').innerHTML=leaderboard()+actions()}
-    else apply(x,false);
+    else {if(screen==='rank')version='';apply(x,false);}
     if(sessionLost){toast('Conexão retomada.');sessionLost=false}
    }
   }catch(e){if(!sessionLost)toast('Sala sem atualização. '+e.message);sessionLost=true}
