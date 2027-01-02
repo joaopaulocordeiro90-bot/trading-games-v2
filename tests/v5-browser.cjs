@@ -7,7 +7,7 @@ const host=cp.spawn(process.execPath,['server/start.cjs'],{env:{...process.env,P
  const page=async(local=false)=>{
   const x=await browser.newPage({viewport:{width:1440,height:900}});x.setDefaultTimeout(4400);
   x.on('pageerror',e=>{console.log('error',e.message);err.push(e.message)});
-  await x.route('**/*',r=>!r.request().url().startsWith(url)?r.abort():local&&r.request().url().endsWith('/v5/config.js')?r.fulfill({body:'globalThis.TG_ENDPOINT=""',contentType:'text/javascript'}):r.continue());
+  await x.context().route('**/*',r=>!r.request().url().startsWith(url)?r.abort():local&&r.request().url().endsWith('/v5/config.js')?r.fulfill({body:'globalThis.TG_ENDPOINT=""',contentType:'text/javascript'}):r.continue());
   return x
  };
  const click=(x,a)=>x.locator('[data-a="'+a+'"]').first().click(),ok=x=>x.locator('dialog .solid').click();
