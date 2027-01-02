@@ -102,12 +102,14 @@ function admin(idx=0){
 function fitDesk(){
  if(!map||view!=='desk')return;
  const canvas=$('map').getBoundingClientRect(),top=document.querySelector('.desk header').getBoundingClientRect().bottom;
+ // On rotation the resize event may run before the header's ResizeObserver.
+ document.querySelector('.desk').style.setProperty('--tg-top',Math.ceil(top)+(innerWidth<=760?8:16)+'px');
  const right=document.querySelector('.trade').getBoundingClientRect(),news=document.querySelector('.wire').getBoundingClientRect();
  const mobile=innerWidth<=760,full=document.querySelector('.desk').classList.contains('tg-map-only');
  const padRight=(mobile||full?0:canvas.width-right.left)+Math.min(98,canvas.width*.18);
  const padBottom=mobile&&!full?Math.max(0,canvas.height-right.top)+63:98;
  const free=canvas.height-padBottom;
- const padTop=Math.min(free-90,news.bottom+15);
+ const padTop=Math.min(free-75,news.bottom+19);
  map.invalidateSize({pan:false});
  map.fitBounds([...Object.values(portxy),...game.now().offers_exw.map(o=>o.coordinates)],{
   paddingTopLeft:[Math.min(115,canvas.width*.22),Math.max(top+8,padTop)],

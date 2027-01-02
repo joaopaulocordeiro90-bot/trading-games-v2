@@ -40,6 +40,13 @@ async function test(){
   await page.reload();await login('player',player);await click('resume');await page.waitForSelector('#clock');assert.match(await page.innerText('#clock'),/R2/);
   await page.setViewportSize({width:390,height:844});await click('theme');
   await page.waitForTimeout(280);await page.screenshot({path:'v4-expert-mobile.png'});
+  const pins=await page.evaluate(()=>{
+   const top=document.querySelector('.wire').getBoundingClientRect().bottom;
+   const bottom=document.querySelector('.desk>.ticker').getBoundingClientRect().top;
+   const boxes=[...document.querySelectorAll('.tg-pin')].map(e=>e.getBoundingClientRect());
+   return boxes.filter((a,i)=>a.top<top||a.bottom>bottom||boxes.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)).map(r=>[r.x,r.y,r.width,r.height]);
+  });
+  assert.deepEqual(pins,[],'Expert pins under panels or other pins: '+JSON.stringify(pins));
   assert.equal(await page.evaluate(()=>localStorage.getItem('tg_portal_theme_v4')),await page.getAttribute('html','data-theme'));
   for(let i=0;i<6;i++){await click('tab:'+i);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile '+i)}
   for(let i=2;i<=10;i++)await submit('next');
