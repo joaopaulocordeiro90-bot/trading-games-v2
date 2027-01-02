@@ -41,7 +41,7 @@ function initMap(){
  if(!window.L||!L.map){mapHealth('Biblioteca cartográfica indisponível. As ofertas continuam acessíveis na lista.',true);return;}
  try{
  if(map){map.remove();map=null;}clearTimeout(tileTimer);drawnRound=0;
- map=L.map('l1m-map',{zoomControl:false,minZoom:3,maxZoom:13}).setView([-19,-50],5);L.control.zoom({position:'bottomright'}).addTo(map);
+ map=L.map('l1m-map',{zoomControl:false,minZoom:3,maxZoom:13}).setView([-19,-50],5);TGDesk.labels(map);L.control.zoom({position:'bottomright'}).addTo(map);
  routeLayer=L.layerGroup().addTo(map);markers=L.layerGroup().addTo(map);
  for(const k of Object.keys(level.terminals)){const t=level.terminals[k];L.marker(termPoint(k),{icon:L.divIcon({className:'',iconAnchor:[15,21],iconSize:[156,42],html:'<div class="multi-terminal"><b aria-hidden="true">▣</b><span><small>TERMINAL</small><strong>'+esc(t.name)+'</strong></span></div>'}),title:t.name+'/'+t.uf+(railGeometry[k]?' — referência ferroviária ANTT':' — referência urbana aproximada')}).addTo(map);}
  L.marker(PORT,{icon:L.divIcon({className:'',iconAnchor:[15,15],iconSize:[120,35],html:'<div class="l1m-port"><b>⚓</b>SANTOS</div>'})}).addTo(map);

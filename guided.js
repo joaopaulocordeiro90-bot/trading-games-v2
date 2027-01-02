@@ -540,7 +540,7 @@ function setMapStyle(style){
 }
 function loadMap(){
  if(!window.L){$('map-note').textContent='Mapa indisponível. A lista de ofertas continua funcional.';return;}
- try{map=L.map('map',{zoomControl:false,preferCanvas:false,zoomAnimation:false,markerZoomAnimation:false,minZoom:3,maxZoom:13}).setView([-17.5,-52],5);
+ try{map=L.map('map',{zoomControl:false,preferCanvas:false,zoomAnimation:false,markerZoomAnimation:false,minZoom:3,maxZoom:13}).setView([-17.5,-52],5);TGDesk.labels(map);
  L.control.zoom({position:'bottomright'}).addTo(map);pins=L.layerGroup().addTo(map);routeLayer=L.layerGroup().addTo(map);drawPins();setMapStyle(mapStyle);generalMap();}catch(e){$('map-note').textContent='Não foi possível inicializar o mapa. Use a lista de ofertas.';if(map){try{map.remove()}catch(_){}map=null;}}
 }
 function drawPins(){

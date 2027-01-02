@@ -112,5 +112,66 @@
   const update=()=>host.style.setProperty('--tg-top',Math.ceil(header.getBoundingClientRect().bottom)+(innerWidth<=760?8:16)+'px');
   update();const ob=new ResizeObserver(update);ob.observe(header);return ()=>ob.disconnect();
  }
- window.TGDesk={mapControl,rounds,review,report,themeButton,toggle,archive,history,size,exit,refresh:()=>apply(root.dataset.theme)};
+ // Keep the geographic anchor fixed while moving its label around other labels and controls.
+ function labels(map){
+  let frame=0;
+  const queue=()=>{if(!frame)frame=requestAnimationFrame(layout)};
+  const events='moveend zoomend resize layeradd layerremove';
+  map.on(events,queue);
+  window.addEventListener('tg-map-change',queue);
+  map.on('unload',()=>{
+   map.off(events,queue);cancelAnimationFrame(frame);
+   window.removeEventListener('tg-map-change',queue);
+  });
+  queue();
+  function layout(){
+   frame=0;
+   const root=map.getContainer(),bounds=root.getBoundingClientRect();
+   if(!bounds.width)return;
+   const markers=[];
+   map.eachLayer(layer=>{
+    if(!layer.getLatLng||!layer.getElement)return;
+    const el=layer.getElement(),pin=el?.firstElementChild;
+    if(!pin?.matches('.l1m-money-pin,.l1m-port,.multi-terminal,.campaign-port,.campaign-money,.exp-pin'))return;
+    el.classList.add('tg-pin');
+    const {x,y}=map.latLngToContainerPoint(layer.getLatLng());
+    markers.push({x,y,el,left:pin.matches('.l1m-money-pin,.campaign-money,.origin')});
+   });
+   const blocks=[];
+   for(const e of document.querySelectorAll('.l1m-side,.l1m-news,.l1m-top,.l1m-bottom,.l1m-status,.guided-drawer,.floating-news,.global-map-nav,.floating-book,body.campaign-desk .top,.desk .trade,.desk .wire,.desk header,.desk>.ticker,.tg-map-only>.tg-map-control,.leaflet-control-zoom')){
+    const r=e.getBoundingClientRect();
+    if(r.width&&r.height)blocks.push({x:r.left-bounds.left,y:r.top-bounds.top,w:r.width,h:r.height});
+   }
+   const size=map.getSize();
+   markers.sort((a,b)=>a.y-b.y||a.x-b.x);
+   for(const {el,x,y,left} of markers){
+    const w=el.offsetWidth,h=el.offsetHeight;
+    let best=Infinity,dx=0,dy=0;
+    // Prefer origins on the west, ports and terminals on the east.
+    for(const west of [left,!left]){
+     const l=Math.max(5,Math.min(size.x-w-5,x+(west?-w-9:9)));
+     for(let i=0;i<39;i++){
+      const top=Math.round(y-h/2+(i%2?1:-1)*Math.ceil(i/2)*8);
+      if(top<3||top+h>size.y-3)continue;
+      let score=Math.abs(top+h/2-y)+Math.abs(l-x+(west?w:0))+(west!==left?25:0);
+      if(score>=best)continue;
+      for(const b of blocks){
+       const overlapX=Math.min(l+w,b.x+b.w)-Math.max(l,b.x)+3;
+       const overlapY=Math.min(top+h,b.y+b.h)-Math.max(top,b.y)+3;
+       if(overlapX>0&&overlapY>0)score+=500+overlapX*overlapY;
+      }
+      if(score<best){best=score;dx=l-x;dy=top-y}
+     }
+    }
+    if(x<0||x>size.x||y<0||y>size.y){el.style.visibility='hidden';continue}
+    el.style.visibility='';
+    blocks.push({x:x+dx,y:y+dy,w,h});
+    const endX=dx>0?dx:Math.min(dx+w,0),endY=dy+h/2;
+    el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px');
+    el.style.setProperty('--line-length',Math.hypot(endX,endY)+'px');
+    el.style.setProperty('--angle',Math.atan2(endY,endX)+'rad');
+   }
+  }
+ }
+ window.TGDesk={labels,mapControl,rounds,review,report,themeButton,toggle,archive,history,size,exit,refresh:()=>apply(root.dataset.theme)};
 })();

@@ -129,13 +129,13 @@ function setTiles(){
 function renderMap(){
  const r=game.now();
  map=L.map('map',{zoomSnap:.25,attributionControl:true,zoomControl:false,scrollWheelZoom:true});
- L.control.zoom({position:'bottomleft'}).addTo(map);fitDesk();setTiles();
+ L.control.zoom({position:'bottomleft'}).addTo(map);fitDesk();setTiles();TGDesk.labels(map);
  for(const [p,xy] of Object.entries(portxy)){
   const active=p!==r.stop;
-  L.marker(xy,{title:labels[p],icon:L.divIcon({className:'dot port '+(active?'':'stopped'),iconSize:[12,12]})}).addTo(map).bindTooltip(labels[p]+' '+signed(r.basis_porto[p],1),{permanent:true,direction:'right'}).on('click',()=>{if(tab!==0){tab=0;panel()}if(game.routes(r.offers_exw[chosen],p).length){port=p;mode='road';panel()}else notice('Sem rota para essa origem.')});
+  L.marker(xy,{title:labels[p],icon:L.divIcon({className:'',html:'<div class="exp-pin '+(active?'':'stopped')+'"><b>⚓</b><span>'+esc(labels[p])+' '+signed(r.basis_porto[p],1)+'</span></div>'})}).addTo(map).on('click',()=>{if(tab!==0){tab=0;panel()}if(game.routes(r.offers_exw[chosen],p).length){port=p;mode='road';panel()}else notice('Sem rota para essa origem.')});
  }
  for(const [i,o] of r.offers_exw.entries()){
-  L.marker(o.coordinates,{title:o.city,icon:L.divIcon({html:'$',className:'tg-origin',iconSize:[24,24]})}).addTo(map).bindTooltip(o.city+' · '+f(o.price_brl_saca,2),{permanent:true,direction:'left'}).on('click',()=>{chosen=i;tab=0;mode='road';panel()});
+  L.marker(o.coordinates,{title:o.city,icon:L.divIcon({className:'',html:'<div class="exp-pin origin"><b>$</b><span>'+esc(o.city)+'<small>R$ '+f(o.price_brl_saca,2)+'</small></span></div>'})}).addTo(map).on('click',()=>{chosen=i;tab=0;mode='road';panel()});
  }
  drawRoute();
 }

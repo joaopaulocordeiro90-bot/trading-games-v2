@@ -149,7 +149,7 @@ function loadMap(){
   mapHealth('Inicializando mapa real…');
   // Use the actual current element, not an id that may have been remounted.
   map=window.L.map(node,{zoomControl:false,preferCanvas:false,zoomAnimation:false,markerZoomAnimation:false,minZoom:3,maxZoom:13});
-  mapNode=node;map.setView([-17.5,-52],5);
+  mapNode=node;map.setView([-17.5,-52],5);TGDesk.labels(map);
   window.L.control.zoom({position:'bottomright'}).addTo(map);
   routeLayer=window.L.layerGroup().addTo(map);markLayer=window.L.layerGroup().addTo(map);
   portMarker=window.L.marker(PORT,{zIndexOffset:-100,icon:window.L.divIcon({className:'',iconAnchor:[15,15],iconSize:[120,35],

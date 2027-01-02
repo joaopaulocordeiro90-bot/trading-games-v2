@@ -20,10 +20,23 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
    const r=e.getBoundingClientRect();return [e.className,Math.floor(r.left),Math.ceil(r.right),innerWidth,Math.floor(r.top),Math.ceil(r.bottom),innerHeight,e.scrollWidth-e.clientWidth]}));
   console.log(name,JSON.stringify(boxes));
   for(const [s,l,r,w,t,b,h,over] of boxes){assert(l>=-1&&r<=w+1&&over<4,name+' overflow '+s);if(s==='l1m-side'||s==='l1m-top')assert(t>=0&&b<=h+1,name+' viewport '+s)}
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const collisions=await p.evaluate(()=>{
+   const collisions=[];
+   for(const group of ['.tg-pin','.top .brand,.guided-market','.l1m-brand>div:last-child,.l1m-market']){
+    const labels=[...document.querySelectorAll(group)].filter(e=>e.offsetWidth&&getComputedStyle(e).visibility==='visible');
+    for(const [i,e] of labels.entries())for(const f of labels.slice(i+1)){
+     const a=e.getBoundingClientRect(),b=f.getBoundingClientRect();
+     if(a.right>b.left&&a.left<b.right&&a.bottom>b.top&&a.top<b.bottom)collisions.push([e.innerText,f.innerText]);
+    }
+   }
+   return collisions;
+  });
+  console.log('overlaps',name,JSON.stringify(collisions));
   await p.screenshot({path:'v4-'+name+'.png'});
  };
  try{
-  await p.goto(base+'#modos');await click('#modos [data-tg-hub]');await p.waitForSelector('#tg-tools[open]');
+  await p.goto(base+'#modos');await frame('portal');await click('#modos [data-tg-hub]');await p.waitForSelector('#tg-tools[open]');
   assert.equal(await p.locator('#tg-tools .tg-route').count(),5);
   await click('[data-tg-close]');await click('#theme-toggle');
   assert.equal(await p.getAttribute('html','data-theme'),'light');
