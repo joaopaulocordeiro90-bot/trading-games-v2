@@ -138,7 +138,7 @@
     markers.push({x,y,el,left:pin.matches('.l1m-money-pin,.campaign-money,.origin')});
    });
    const blocks=[];
-   for(const e of document.querySelectorAll('.l1m-side,.l1m-news,.l1m-top,.l1m-bottom,.l1m-status,.guided-drawer,.floating-news,.global-map-nav,.floating-book,body.campaign-desk .top,.desk .trade,.desk .wire,.desk header,.desk>.ticker,.tg-map-only>.tg-map-control,.leaflet-control-zoom')){
+   for(const e of document.querySelectorAll('.l1m-side,.l1m-news,.l1m-top,.l1m-bottom,.l1m-status,.guided-drawer,.floating-news,.global-map-nav,.floating-book,body.campaign-desk .top,.desk .trade,.desk .wire,.desk header,.desk>.ticker,.tg-map-only>.tg-map-control,.leaflet-control-zoom,.leaflet-control-attribution,.guided-overlays .map-note')){
     const r=e.getBoundingClientRect();
     if(r.width&&r.height)blocks.push({x:r.left-bounds.left,y:r.top-bounds.top,w:r.width,h:r.height});
    }
@@ -148,13 +148,16 @@
     const w=el.offsetWidth,h=el.offsetHeight;
     let best=Infinity,dx=0,dy=0;
     // Prefer origins on the west, ports and terminals on the east.
-    for(const west of [left,!left]){
-     const l=Math.max(5,Math.min(size.x-w-5,x+(west?-w-9:9)));
-     for(let i=0;i<39;i++){
-      const top=Math.round(y-h/2+(i%2?1:-1)*Math.ceil(i/2)*8);
+    for(const west of [left,!left])for(const gap of [9,44,85,120]){
+     const l=Math.max(5,Math.min(size.x-w-5,x+(west?-w-gap:gap)));
+     for(let i=0;i<83;i++){
+      const top=Math.round(y-h/2+(i%2?1:-1)*Math.ceil(i/2)*4);
       if(top<3||top+h>size.y-3)continue;
       let score=Math.abs(top+h/2-y)+Math.abs(l-x+(west?w:0))+(west!==left?25:0);
       if(score>=best)continue;
+      for(const p of markers){
+       if(p.x>=l-3&&p.x<=l+w+3&&p.y>=top-3&&p.y<=top+h+3)score+=32;
+      }
       for(const b of blocks){
        const overlapX=Math.min(l+w,b.x+b.w)-Math.max(l,b.x)+3;
        const overlapY=Math.min(top+h,b.y+b.h)-Math.max(top,b.y)+3;
@@ -166,7 +169,7 @@
     if(x<0||x>size.x||y<0||y>size.y){el.style.visibility='hidden';continue}
     el.style.visibility='';
     blocks.push({x:x+dx,y:y+dy,w,h});
-    const endX=dx>0?dx:Math.min(dx+w,0),endY=dy+h/2;
+    const endX=dx>0?dx:Math.min(dx+w,0),endY=dy>0?dy:Math.min(dy+h,0);
     el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px');
     el.style.setProperty('--line-length',Math.hypot(endX,endY)+'px');
     el.style.setProperty('--angle',Math.atan2(endY,endX)+'rad');

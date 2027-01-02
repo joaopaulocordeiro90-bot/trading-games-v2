@@ -558,7 +558,7 @@ function drawPins(){
  for(const p of engine.ports){const xy=portCoords[p.key];if(xy)L.marker(xy,{title:'Porto de '+p.label,zIndexOffset:-100,icon:L.divIcon({className:'tg-port-marker',html:'<div class="campaign-port"><b>⚓</b><span>'+esc(p.label)+'</span></div>',iconSize:[110,30],iconAnchor:[16,15]})}).bindTooltip(esc(p.label+' · '+basis(r.basis_porto[p.key]))).addTo(pins);}
 }
 $('map-style').addEventListener('change',e=>setMapStyle(e.target.value));
-window.addEventListener('resize',()=>{if(map&&$('map')){map.invalidateSize({pan:false});if(routeBounds?.isValid())fitVisible(routeBounds);else generalMap();}});
+for(const event of ['resize','tg-map-change'])window.addEventListener(event,()=>{if(map&&$('map')){map.invalidateSize({pan:false});if(routeBounds?.isValid())fitVisible(routeBounds);else generalMap();}});
 function clearRoute(){routeVersion++;if(routeReq){routeReq.abort();routeReq=null;}if(routeLayer)routeLayer.clearLayers();routeType='';routeBounds=null;if(map)map.setMinZoom(3);if($('map-note'))$('map-note').textContent='Selecione uma origem e um corredor para visualizar a rota. Tarifas são simuladas.';}
 async function showRoute(o,p,modal='road'){
  if(modal!=='road'){await showRailRoute(o,p,modal);return;}

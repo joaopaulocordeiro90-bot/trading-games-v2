@@ -39,7 +39,7 @@ async function test(){
   await click('tab:5');await page.waitForSelector('table');await submit('next');
   await page.reload();await login('player',player);await click('resume');await page.waitForSelector('#clock');assert.match(await page.innerText('#clock'),/R2/);
   await page.setViewportSize({width:390,height:844});await click('theme');
-  await page.screenshot({path:'v4-expert-mobile.png'});
+  await page.waitForTimeout(280);await page.screenshot({path:'v4-expert-mobile.png'});
   assert.equal(await page.evaluate(()=>localStorage.getItem('tg_portal_theme_v4')),await page.getAttribute('html','data-theme'));
   for(let i=0;i<6;i++){await click('tab:'+i);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile '+i)}
   for(let i=2;i<=10;i++)await submit('next');

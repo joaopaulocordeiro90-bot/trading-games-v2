@@ -96,7 +96,7 @@ function fitSelectedRoute(bounds,animate=true){
  const size=map.getSize(),w=size.x||window.innerWidth,h=size.y||window.innerHeight;
  const mobile=w<=760;
  const root=el(ROOT_ID),side=root.querySelector('.l1m-side'),news=el('l1m-news'),head=root.querySelector('.l1m-top'),rect=root.getBoundingClientRect();
- const bottom=mobile?Math.min((side?.offsetHeight||h*.48)+20,h*.56):Math.min(74,Math.round(h*.1));
+ const bottom=mobile?Math.min((side?.offsetHeight??h*.48)+20,h*.56):Math.min(74,Math.round(h*.1));
  const topNeed=(mobile?news:head)?.getBoundingClientRect().bottom-rect.top+12;
  const top=Math.max(20,Math.min(topNeed||100,h-bottom-95));
  const left=mobile?22:Math.min(105,Math.max(25,Math.round(w*.05)));
@@ -377,6 +377,6 @@ function unmount(){
  bootGeneration++;loadingLeaflet=false;destroyMap();
  const root=el(ROOT_ID);if(root)root.remove();
 }
-window.addEventListener('resize',()=>{if(map&&el(ROOT_ID)){map.invalidateSize({pan:false});if(routeBounds?.isValid())fitSelectedRoute(routeBounds,false);else general();}});
+for(const event of ['resize','tg-map-change'])window.addEventListener(event,()=>{if(map&&el(ROOT_ID)){map.invalidateSize({pan:false});if(routeBounds?.isValid())fitSelectedRoute(routeBounds,false);else general();}});
 window.CampaignL1Map={mount,unmount,panel,selectOffer,next,requestRoute};
 })();

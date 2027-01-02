@@ -331,3 +331,11 @@
 #map .tg-pin .stopped{background:#ffe7df;border-color:#b85448}
 #map .tg-pin .exp-pin.stopped b{background:#ad4035}
 @media(max-width:760px){:is(#campaign-l1-realmap,#map) .tg-pin>div{font-size:10px;gap:3px}}
+[data-tg=expert] button{transition:border-color .15s}
+@media(max-width:760px){
+ :is(.desk,.guided-map-desk):not(.tg-map-only) #map .tg-pin>div{min-height:21px;padding:1px 4px 1px 2px}
+ :is(.desk,.guided-map-desk):not(.tg-map-only) #map .tg-pin small{display:none}
+ :is(.desk,.guided-map-desk):not(.tg-map-only) #map .tg-pin :is(.campaign-money-icon,b){height:16px;width:16px;font-size:11px}
+ .guided-map-desk.tg-map-only .leaflet-control-attribution{bottom:0}
+ .guided-map-desk.tg-map-only .map-note,#campaign-l1-realmap.tg-map-only .l1m-status{bottom:63px}
+}

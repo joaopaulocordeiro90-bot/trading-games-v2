@@ -34,6 +34,7 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   });
   console.log('overlaps',name,JSON.stringify(collisions));
   await p.screenshot({path:'v4-'+name+'.png'});
+  assert.deepEqual(collisions,[],name+' overlapping labels');
  };
  try{
   await p.goto(base+'#modos');await frame('portal');await click('#modos [data-tg-hub]');await p.waitForSelector('#tg-tools[open]');
@@ -71,6 +72,8 @@ const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   await p.getByRole('button',{name:'Pular tutorial'}).click();await p.getByRole('button',{name:'Tempo livre',exact:true}).click();
   await p.waitForSelector('.guided-drawer');await frame('guided');
   await p.setViewportSize({width:390,height:844});await p.waitForTimeout(160);await frame('guided-mobile');
+  await click('.tg-map-control');await frame('guided-expanded');await click('.tg-map-control');
+  await p.setViewportSize({width:360,height:844});await p.waitForTimeout(180);await frame('guided-narrow');
   await click('[data-act=advance]');await p.waitForSelector('dialog.tg-review[open]');await frame('guided-confirmation');
   await p.goto(base+'guided-admin.html');await p.waitForSelector('.admin-layout');await frame('editor');
   await p.goto(base+'expert.html#admin');assert.equal(await p.inputValue('#role'),'admin');assert.equal(await p.getAttribute('html','data-theme'),'light');
