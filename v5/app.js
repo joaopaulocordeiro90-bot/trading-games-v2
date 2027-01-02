@@ -70,7 +70,7 @@ function apply(x,force=true){
  if(v===version&&!force)return;
  version=v;
  if(admin){dashboard();return}
- if(!x.view){mount('waiting',shell(x.title,x.stageName,'<section class="panel"><h2>'+esc(x.teamName)+'</h2><p>Aguarde a abertura da etapa. A sala será atualizada automaticamente.</p><strong class="clock"></strong></section>'));return}
+ if(!x.view){document.body.classList.remove('maponly');mount('waiting',shell(x.title,x.stageName,'<section class="panel"><h2>'+esc(x.teamName)+'</h2><p>Aguarde a abertura da etapa. A sala será atualizada automaticamente.</p><strong class="clock"></strong></section>'));return}
  view=x.view;
  if(old!==view.round){idx=0;tab='buy'}
  if(view.done)results();else desk();
@@ -319,7 +319,7 @@ async function action(code){
  if(a==='add'||a==='remove'){collect();if(a==='remove')draft.stages.splice(i,1);else if(draft.stages.length<8)draft.stages.push(Course.preset(9));else throw Error('Máximo de oito etapas.');stagesUI();return}
  if(a==='save')return save();
  if(a==='admin'){tabAdmin=b;if(stage!==undefined&&b!=='replay'){stage=undefined;return refresh(true)}return dashboard()}
- if(a==='projector'){document.body.classList.toggle('projector');return dashboard()}
+ if(a==='projector'){stage=undefined;document.body.classList.toggle('projector');return dashboard()}
  if(a==='inspect'){team=i;tabAdmin='replay';return refresh(true)}
  if(a==='copy'||a==='visit'){
   const token=room.id+'.'+room.roster[i].members[j].key;
@@ -330,6 +330,9 @@ async function action(code){
   if(await ask(a==='rotate'?'Substituir convite?':'Trocar operador?',room.roster[i].members[j].name))await command(a,{idx:i,member:j});return;
  }
  if(['start','advance','nextStage','pause','resume','finish','archive'].includes(a)){
+  const before=room.stage+'-'+room.status+'-'+room.view.round;
+  await refresh(true);
+  if(before!==room.stage+'-'+room.status+'-'+room.view.round)throw Error('A rodada mudou. Confira o painel atualizado.');
   const warning={finish:'Todas as rodadas restantes fecharão sem novas ordens. Esta ação é definitiva.',advance:'A rodada será fechada para todas as equipes, inclusive as que ainda não estão prontas.',start:'A configuração será bloqueada. Confira os convites e os horários.'}[a];
   if(!warning||await ask('Confirmar mudança na sala?',warning))await command(a);return;
  }
@@ -360,7 +363,10 @@ async function action(code){
 async function guarded(fn){
  if(busy)return;
  busy=true;
- try{await fn()}catch(e){toast(e.message);if(room&&!draft)version=''}finally{busy=false}
+ try{await fn()}catch(e){
+   if(room&&!draft){version='';try{await refresh(true)}catch{}}
+   toast(e.message)
+ }finally{busy=false}
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)guarded(()=>action(el.dataset.a))});
 document.addEventListener('change',e=>{

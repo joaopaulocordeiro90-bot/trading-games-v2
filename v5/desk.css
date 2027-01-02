@@ -7,3 +7,4 @@
 .routes{max-height:clamp(145px,27dvh,320px);overflow:auto}
 .maparea .bulletin p{font-size:12px;margin:0}
 @media(max-width:760px){.sheet{overflow:visible}.maparea .bulletin p{display:none}.maparea .bulletin h3{margin:0}.maparea .bulletin{width:100%;max-height:21%}.maparea .card.stats{bottom:16px}.sheet>.foot{z-index:4}.maparea{height:43dvh}}
+@media(max-width:550px){.shell>.tabs{display:grid;grid-template-columns:1fr 1fr}.shell>.tabs button{white-space:normal}.sheet .tabs button{flex:1 0 auto}}

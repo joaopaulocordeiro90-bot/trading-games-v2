@@ -27,7 +27,11 @@ const host=cp.spawn(process.execPath,['server/start.cjs'],{env:{...process.env,P
  const players=await Promise.all(rec.roster.map(async t=>{const x=await page();await x.goto(url+'mesa.html');await x.fill('#invite',rec.id+'.'+t.members[0].key);await click(x,'enter');await x.waitForSelector('#qty');return x}));
  await Promise.all(players.map(async x=>{await click(x,'buy');await ok(x);await x.waitForTimeout(500);await click(x,'next');await ok(x)}));
  await players[0].waitForSelector('.rounds5 span:nth-child(2).on',{timeout:9000});
- await click(p,'finish');await ok(p);await p.waitForSelector('[data-a=archive]');await click(p,'admin:replay');await snap(p,'end');
+ await p.getByText('Rodada 2',{exact:true}).first().waitFor({timeout:9000});await click(p,'finish');await ok(p);await p.waitForSelector('[data-a=archive]');await click(p,'admin:replay');await snap(p,'end');await p.setViewportSize({width:1440,height:900});await snap(p,'replay');
+ const download=p.waitForEvent('download');await click(p,'excel');const file=await download;assert.match(file.suggestedFilename(),/xml$/);
+ await p.goto(url+'mesa.html?level=15');await p.evaluate(()=>localStorage.setItem('tg_campaign_unlocked_level','15'));await p.reload();await click(p,'newGame');await click(p,'tab:book');await snap(p,'contracts');
+ await click(p,'sell');await ok(p);await p.getByText('Sem frete').first().waitFor();await click(p,'ship');await ok(p);await click(p,'link');await ok(p);
+ await click(p,'tab:risk');await click(p,'neutral');await click(p,'hedge');await ok(p);await snap(p,'risk');
  const local=await page(true);await local.goto(url+'mesa.html#professor');await click(local,'enter');await click(local,'create');await click(local,'save');await local.waitForSelector('[data-a=start]');
  assert.deepEqual(err,[]);console.log('V5 browser passed');
  }catch(e){console.log(p.url(),(await p.locator('body').innerText()).slice(-450));throw e}finally{await browser.close()}
