@@ -27,6 +27,10 @@ async function test(){
   await page.goto(url+'#cenarios');await page.click('[data-launch="expert"]');await page.waitForURL('**/expert.html');
   await login('player','invalid');await page.getByText(/Chave incorreta/).waitFor();
   await login('player',player);await submit('start:0');await page.waitForSelector('#map');
+  await page.waitForSelector('.round-chip[aria-current="step"]');
+  await page.click('.tg-map-control');await page.waitForSelector('.tg-map-only');await page.click('.tg-map-control');
+  await page.selectOption('#expert-style','topo');
+  await page.screenshot({path:'v4-expert.png'});
   await page.selectOption('#mode','rio_verde');await page.fill('#qty','1500');await submit('buy');
   await page.getByText('500 t',{exact:true}).first().waitFor();
   await click('tab:1');await page.selectOption('#target','2');await submit('ship:4');
@@ -35,6 +39,15 @@ async function test(){
   await click('tab:5');await page.waitForSelector('table');await submit('next');
   await page.reload();await login('player',player);await click('resume');await page.waitForSelector('#clock');assert.match(await page.innerText('#clock'),/R2/);
   await page.setViewportSize({width:390,height:844});await click('theme');
+  await page.waitForTimeout(280);await page.screenshot({path:'v4-expert-mobile.png'});
+  const pins=await page.evaluate(()=>{
+   const top=document.querySelector('.wire').getBoundingClientRect().bottom;
+   const bottom=document.querySelector('.desk>.ticker').getBoundingClientRect().top;
+   const boxes=[...document.querySelectorAll('.tg-pin')].map(e=>e.getBoundingClientRect());
+   return boxes.filter((a,i)=>a.top<top||a.bottom>bottom||boxes.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)).map(r=>[r.x,r.y,r.width,r.height]);
+  });
+  assert.deepEqual(pins,[],'Expert pins under panels or other pins: '+JSON.stringify(pins));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('tg_portal_theme_v4')),await page.getAttribute('html','data-theme'));
   for(let i=0;i<6;i++){await click('tab:'+i);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile '+i)}
   for(let i=2;i<=10;i++)await submit('next');
   await page.waitForSelector('.reports');await click('lobby');await click('review:0');await page.waitForSelector('.reports');

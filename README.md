@@ -1,8 +1,10 @@
-# Trading Games 2.0
+# Trading Games 2.0 · Interface V4.0
 
 [Portal](https://joaopaulocordeiro90-bot.github.io/trading-games-v2/) · [Iniciante V3.0.1](guided.html) · [Expert 1.0](expert.html)
 
 Simulador educacional de originação e exportação de soja. As cotações e os custos dos cenários são simulados. A V1 permanece em repositório independente.
+
+[Guia da interface V4.0](docs/ui-v4.md) · [Modalidades](https://joaopaulocordeiro90-bot.github.io/trading-games-v2/#modos)
 
 ## Modos
 
@@ -16,6 +18,6 @@ Use HTTPS ou inicie um servidor com `python -m http.server 8080 --bind 127.0.0.1
 
 ## Verificação
 
-Execute `node --test tests/*.test.cjs` com Node 22. Os fluxos de navegador usam Playwright com Chromium. Execute `node tests/expert-browser.cjs` e `node tests/guided-browser.cjs`. As rotinas de automação não precisam de chaves reais.
+Execute `node --test tests/*.test.cjs` com Node 22. Os fluxos de navegador usam Playwright com Chromium. Execute `node tests/expert-browser.cjs` e `node tests/guided-browser.cjs`. Para a verificação transversal, execute `node tests/v4-browser.cjs` com o Google Chrome instalado. As rotinas de automação não precisam de chaves reais.
 
 O GitHub Pages publica a raiz da main. Revise os testes de cada modo antes de integrar mudanças. Nunca inclua credenciais ou dados comerciais confidenciais no repositório.
