@@ -1,0 +1,26 @@
+name: Jornada e turmas V5
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  classroom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/v5.test.cjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: node tests/v5-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v5-interface
+          path: v5-*.png
+          retention-days: 5

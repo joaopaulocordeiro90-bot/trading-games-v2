@@ -59,7 +59,7 @@
  }
  function history(){
   const h=read(archiveKey,[]);
-  const records=[1,2,3].map(n=>{
+  const records=Array.from({length:15},(_,i)=>i+1).map(n=>{
    const r=read(n===1?'tg_campaign_l1_scorecard_final_v1':'tg_campaign_multimodal_l'+n+'_v4',{});
    return '<div><small>NÍVEL '+n+'</small><strong>'+(Number.isFinite(r.bestScore)?r.bestScore+'/100':'—')+'</strong><span>Melhor nota</span></div>';
   }).join('');
@@ -68,7 +68,7 @@
  }
  function hub(){
   const link=(url,label,detail)=>'<a class="tg-route" href="'+url+'"><span><strong>'+label+'</strong><small>'+detail+'</small></span><b aria-hidden="true">→</b></a>';
-  popup('Histórico e administração','<h3>Partidas neste navegador</h3><button class="tg-route" data-tg-history><span><strong>Campanha</strong><small>Recordes e últimas partidas dos três níveis</small></span><b>→</b></button>'+
+  popup('Histórico e administração','<h3>Partidas neste navegador</h3><button class="tg-route" data-tg-history><span><strong>Campanha</strong><small>Recordes e últimas partidas dos 15 níveis</small></span><b>→</b></button>'+
    link('./guided.html#historico','Iniciante','Histórico, competências e resultados')+
    link('./expert.html#historico','Expert','Entre com seu apelido e sua chave para ver os relatórios')+
    '<h3>Editar cenários</h3>'+link('./guided-admin.html','Iniciante','Editor local, validação e prévia')+
