@@ -138,7 +138,7 @@
     markers.push({x,y,el,left:pin.matches('.l1m-money-pin,.campaign-money,.origin')});
    });
    const blocks=[];
-   for(const e of document.querySelectorAll('.l1m-side,.l1m-news,.l1m-top,.l1m-bottom,.l1m-status,.guided-drawer,.floating-news,.global-map-nav,.floating-book,body.campaign-desk .top,.desk .trade,.desk .wire,.desk header,.desk>.ticker,.tg-map-only>.tg-map-control,.leaflet-control-zoom,.leaflet-control-attribution,.guided-overlays .map-note')){
+   for(const e of document.querySelectorAll('.l1m-side,.l1m-news,.l1m-top,.l1m-bottom,.l1m-status,.guided-drawer,.floating-news,.global-map-nav,.floating-book,body.campaign-desk .top,.desk .trade,.maparea .card,.desk .wire,.desk header,.desk>.ticker,.tg-map-only>.tg-map-control,.leaflet-control-zoom,.leaflet-control-attribution,.guided-overlays .map-note')){
     const r=e.getBoundingClientRect();
     if(r.width&&r.height)blocks.push({x:r.left-bounds.left,y:r.top-bounds.top,w:r.width,h:r.height});
    }

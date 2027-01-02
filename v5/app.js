@@ -66,7 +66,7 @@ function clock(){
 }
 function apply(x,force=true){
  const old=room?.view?.round;room=x;roomId=x.id;offset=x.now-Date.now();team=x.team;
- const v=[x.id,x.rev,x.team,x.replay,x.canPlay,!!x.view].join('/');
+ const v=[x.id,admin?x.rev:x.version,x.stage,x.status,x.user?.captain,x.team,x.replay,x.canPlay,!!x.view].join('/');
  if(v===version&&!force)return;
  version=v;
  if(admin){dashboard();return}
@@ -97,7 +97,7 @@ function intro(){
  mount('intro',shell(c.name,Course.phases[Math.floor((level-1)/3)],'<div class="cover">'+tag('Missão · 10 rodadas')+'<h2>'+esc(Course.titles[level-1][1])+'</h2><p>Complete o programa e alcance 70 pontos. As ordens confirmadas são definitivas. A partida é salva neste navegador.</p><div class="actions">'+(saved?.length?btn('resumeGame','Retomar partida','solid'):'')+btn('newGame',saved?.length?'Reiniciar nível':'Iniciar nível','solid')+'</div></div>'+metrics([['Meta',ton(c.goal*60000)],['Caixa',money(c.cash*1e6)],['Crédito',money(c.credit*1e6)],['Fobbing','US$ '+c.fee+'/t']])+guide(Referee.run(data,c).view())));
 }
 function guide(v){
- return '<section class="panel"><h3>Como operar</h3><p>'+esc(v.mission)+'</p><p>Escolha o porto e compare o basis das origens. Selecione a rota, confira o volume e confirme. O limite total de compra é o programa.</p>'+
+ return '<section class="panel"><h3>Mercado simulado</h3><p>'+esc(v.market.headline)+' · '+esc(v.market.news)+'</p><h3>Como operar</h3><p>'+esc(v.mission)+'</p><p>Escolha o porto e compare o basis das origens. Selecione a rota, confira o volume e confirme. O limite total de compra é o programa.</p>'+
  (v.id<4?'<p>A venda CFR e o frete marítimo estão fixados. É permitida uma compra por rodada. O último lote é limitado ao saldo.</p>':'<p>Em Contratos, cada venda precisa de um navio de igual capacidade e de um vínculo. Confira os contratos já fixados. O estoque deve estar no porto contratado. O embarque ocorre no fechamento da janela ou depois, com custo de atraso.</p>')+
  (v.flags.grain||v.flags.fx?'<p>Em Risco, informe o saldo alvo. Para reduzir exposição comprada em soja, use toneladas negativas. Para cobrir o passivo em reais, use um saldo positivo em R$. As posições são marcadas na virada da rodada.</p>':'')+
  '<h3>Critérios de conclusão</h3>'+v.result.gates.map(([s,ok])=>'<div class="bookline">'+flag(ok)+' '+esc(s)+'</div>').join('')+'<p class="section">A nota ponderada é multiplicada pela fração do programa cumprida. Desempate por volume embarcado e, em seguida, resultado econômico.</p>'+table(['Critério','Peso'],Course.axes.map((k,i)=>[k,v.weights[i]+'%']))+'</section>';
@@ -196,7 +196,7 @@ function drawMap(){
   tab='buy';if(!rows.some(o=>o.city===name))port=x.port;panel();idx=rows.findIndex(o=>o.city===name);panel();line();$('ticket')?.scrollIntoView({block:'nearest'});
  });
  for(const p of ports)pin(pts[p],portName(p),false,()=>{port=p;idx=0;tab='buy';panel();line()});
- if(points.length)map.fitBounds(points,{paddingTopLeft:[55,Math.min(175,map.getSize().y*.29)],paddingBottomRight:[55,Math.min(138,map.getSize().y*.28)],maxZoom:7,animate:false});
+ if(points.length)map.fitBounds(points,{paddingTopLeft:[55,Math.min(205,map.getSize().y*.34)],paddingBottomRight:[55,Math.min(138,map.getSize().y*.28)],maxZoom:7,animate:false});
  line();
  map.once('unload',()=>window.removeEventListener('resize',resize));
  function resize(){if(map===ref){map.remove();drawMap()}}
